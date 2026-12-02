@@ -88,15 +88,60 @@ pub fn is_sha256(text: &str) -> bool {
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
-/// Whether the path is a safe relative path: not empty, not absolute, no drive, no backslash, no empty, `.` or `..` part.
+/// Whether the path is a safe relative path: not empty, not absolute, no drive, no backslash, no empty, `.` or `..` part, and nothing that Windows reads as something
+/// else (a name of a device such as `NUL` or `COM1` with or without an extension, a part that ends in a dot or a space, a character that no name may hold).
 pub fn is_safe_path(path: &str) -> bool {
     !path.is_empty()
         && !path.starts_with('/')
         && !path.contains('\\')
         && !path.contains(':')
-        && path
-            .split('/')
-            .all(|part| !part.is_empty() && part != "." && part != "..")
+        && path.split('/').all(is_safe_part)
+}
+
+fn is_safe_part(part: &str) -> bool {
+    !part.is_empty()
+        && part != "."
+        && part != ".."
+        && !part.ends_with('.')
+        && !part.ends_with(' ')
+        && !part
+            .chars()
+            .any(|c| c.is_control() || matches!(c, '<' | '>' | '"' | '|' | '?' | '*'))
+        && !is_device_name(part)
+}
+
+/// Whether Windows takes the name of a file for a device: the part before the first dot, without the spaces that end it, is one of the reserved names in any case.
+fn is_device_name(part: &str) -> bool {
+    let stem = part
+        .split('.')
+        .next()
+        .unwrap_or("")
+        .trim_end_matches(' ')
+        .to_ascii_uppercase();
+    if matches!(
+        stem.as_str(),
+        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+    ) {
+        return true;
+    }
+    ["COM", "LPT"].iter().any(|prefix| {
+        stem.strip_prefix(prefix).is_some_and(|digit| {
+            matches!(
+                digit,
+                "1" | "2"
+                    | "3"
+                    | "4"
+                    | "5"
+                    | "6"
+                    | "7"
+                    | "8"
+                    | "9"
+                    | "\u{b9}"
+                    | "\u{b2}"
+                    | "\u{b3}"
+            )
+        })
+    })
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -199,6 +244,8 @@ impl Passport {
                 what: "passport bytes",
             });
         }
+        // the byte order mark that some editors of Windows put at the start of a UTF-8 file is not part of the text
+        let text = text.strip_prefix('\u{feff}').unwrap_or(text);
         // a JSON array would be read as a list of the fields in order, so only an object is a passport
         if !text.trim_start().starts_with('{') {
             return Err(PassportError::BadJson("a JSON object was expected".into()));
@@ -1195,5 +1242,127 @@ mod tests {
         assert_eq!(found.len(), 1, "{found:?}");
         assert_eq!(found[0].code, crate::Code::Duplicate);
         assert_eq!(found[0].subject, "drc");
+    }
+
+    #[test]
+    fn a_name_that_windows_reads_as_a_device_or_as_another_file_is_not_a_safe_path() {
+        for bad in [
+            "CON",
+            "nul",
+            "out/Aux",
+            "out/prn.txt",
+            "out/com1",
+            "out/COM9.tar.gz",
+            "out/lpt3.log",
+            "out/nul .txt",
+            "out/com\u{b9}",
+            "out/CONIN$",
+            "out/CONOUT$",
+            "a.",
+            "a/b ",
+            "a/b...",
+            "a/b?.txt",
+            "a/b*",
+            "a/<b>",
+            "a/\"b\"",
+            "a/b|c",
+            "a/b\nc",
+            "a/b\u{7}",
+            "a/\u{85}b",
+        ] {
+            assert!(!is_safe_path(bad), "{bad:?}");
+        }
+        for good in [
+            "console.txt",
+            "out/auxiliary.bin",
+            "out/nullable",
+            "out/com10",
+            "out/com",
+            "out/lpt0",
+            "out/communication.txt",
+            "out/.nul",
+            "out/a.nul",
+            "a/b c.txt",
+            "\u{e9}/\u{4e2d}\u{6587}.txt",
+        ] {
+            assert!(is_safe_path(good), "{good:?}");
+        }
+    }
+
+    #[test]
+    fn a_device_name_in_a_passport_is_reported_and_never_read_or_hashed() {
+        let config = Config::default();
+        let work = std::env::temp_dir();
+        let names = ["NUL".to_string(), "out/com1.txt".to_string()];
+        assert!(matches!(
+            hash_files(&work, &names, &config),
+            Err(PassportError::UnsafePath(_))
+        ));
+        let mut p = sample();
+        p.outputs = names
+            .iter()
+            .map(|path| FileRef {
+                path: path.clone(),
+                sha256: sha('d'),
+                note: String::new(),
+            })
+            .collect();
+        let found = p.verify(&work, &config).unwrap();
+        let unsafe_paths = found.iter().filter(|f| f.code == Code::UnsafePath).count();
+        assert_eq!(unsafe_paths, 2, "{found:?}");
+        assert!(p.check(&config).iter().any(|f| f.code == Code::UnsafePath));
+    }
+
+    #[test]
+    fn a_byte_order_mark_at_the_start_of_a_passport_is_skipped() {
+        let config = Config::default();
+        let text = "\u{feff}{\"project\":\"p\",\"tools\":[],\"inputs\":[],\"outputs\":[],\"checks\":[],\"limitations\":[],\"pending\":[]}";
+        assert_eq!(Passport::from_json(text, &config).unwrap().project, "p");
+        let twice = format!("\u{feff}{text}");
+        assert!(Passport::from_json(&twice, &config).is_err());
+        assert!(Passport::from_json("\u{feff}", &config).is_err());
+    }
+
+    #[test]
+    fn a_text_of_nothing_but_spaces_and_a_text_cut_inside_a_letter_are_errors() {
+        let config = Config::default();
+        for text in [
+            "   ",
+            "\n",
+            "\t\r\n",
+            "{\u{4e2d}",
+            "{\"project\":\"\u{4e2d}",
+        ] {
+            assert!(
+                matches!(
+                    Passport::from_json(text, &config),
+                    Err(PassportError::BadJson(_))
+                ),
+                "{text:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_hash_of_a_file_that_is_the_limit_less_one_and_one_more_is_decided_exactly() {
+        let work = tempfile::tempdir().unwrap();
+        let path = work.path().join("f.bin");
+        fs::write(&path, [7u8; 100]).unwrap();
+        let at = |limit| Config {
+            max_hashed_bytes: limit,
+            ..Config::default()
+        };
+        assert!(hash_file(&path, &at(100)).is_ok());
+        assert!(hash_file(&path, &at(101)).is_ok());
+        assert!(matches!(
+            hash_file(&path, &at(99)),
+            Err(PassportError::TooLarge { .. })
+        ));
+        let empty = work.path().join("empty.bin");
+        fs::write(&empty, b"").unwrap();
+        assert_eq!(
+            hash_file(&empty, &at(0)).unwrap(),
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        );
     }
 }

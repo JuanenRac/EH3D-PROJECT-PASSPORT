@@ -42,7 +42,12 @@ impl Config {
     /// Parse a settings file (`key = value` lines, `#` comments).
     pub fn parse(text: &str) -> Result<Config, PassportError> {
         let mut config = Config::default();
-        for (index, raw) in text.lines().enumerate() {
+        for (index, raw) in text
+            .strip_prefix('\u{feff}')
+            .unwrap_or(text)
+            .lines()
+            .enumerate()
+        {
             let line = index + 1;
             let raw = raw.trim();
             if raw.is_empty() || raw.starts_with('#') {
@@ -57,7 +62,14 @@ impl Config {
                 key: key.to_string(),
             };
             match key {
-                "max_file_bytes" => config.max_file_bytes = value.parse().map_err(|_| bad())?,
+                "max_file_bytes" => {
+                    // a limit of zero bytes would refuse every passport
+                    let n: u64 = value.parse().map_err(|_| bad())?;
+                    if n == 0 {
+                        return Err(bad());
+                    }
+                    config.max_file_bytes = n;
+                }
                 "max_hashed_bytes" => config.max_hashed_bytes = value.parse().map_err(|_| bad())?,
                 "max_entries" => {
                     let n: usize = value.parse().map_err(|_| bad())?;
@@ -89,6 +101,47 @@ mod tests {
     #[test]
     fn defaults_are_conservative() {
         assert!(Config::parse("").unwrap().require_tool_versions);
+    }
+
+    #[test]
+    fn a_byte_order_mark_and_windows_line_ends_of_a_settings_file_are_read() {
+        let c = Config::parse("\u{feff}max_entries = 7\r\nreject_symlinks = off\r\n").unwrap();
+        assert_eq!(c.max_entries, 7);
+        assert!(!c.reject_symlinks);
+        assert_eq!(Config::parse("\u{feff}").unwrap(), Config::default());
+        assert!(Config::parse("max_entries = 7\n\u{feff}max_entries = 8\n").is_err());
+    }
+
+    #[test]
+    fn a_passport_limit_of_zero_bytes_is_refused_and_the_other_numbers_are_read_as_written() {
+        assert!(matches!(
+            Config::parse("max_file_bytes = 0\n"),
+            Err(PassportError::ConfigBadValue { line: 1, .. })
+        ));
+        assert_eq!(
+            Config::parse("max_file_bytes = 1\n")
+                .unwrap()
+                .max_file_bytes,
+            1
+        );
+        // a limit of zero bytes to hash only lets an empty file through, which is a choice and not a slip
+        assert_eq!(
+            Config::parse("max_hashed_bytes = 0\n")
+                .unwrap()
+                .max_hashed_bytes,
+            0
+        );
+        for bad in [
+            "max_file_bytes = -1\n",
+            "max_file_bytes = 1.5\n",
+            "max_file_bytes = 1e3\n",
+            "max_file_bytes = 18446744073709551616\n",
+            "max_hashed_bytes = \n",
+            "max_entries = -3\n",
+            "= 1\n",
+        ] {
+            assert!(Config::parse(bad).is_err(), "{bad:?}");
+        }
     }
 
     #[test]

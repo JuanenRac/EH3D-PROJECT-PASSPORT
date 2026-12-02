@@ -180,6 +180,60 @@ mod tests {
     }
 
     #[test]
+    fn a_directory_and_a_file_that_is_not_text_exit_2_with_one_line() {
+        let work = tempfile::tempdir().unwrap();
+        let binary = work.path().join("binary.json");
+        fs::write(&binary, [0xff_u8, 0xfe, 0x00, 0x7b]).unwrap();
+        let dir = work.path().to_str().unwrap();
+        for list in [
+            vec!["check", dir],
+            vec!["check", binary.to_str().unwrap()],
+            vec!["hash", binary.to_str().unwrap()],
+            vec!["compare", dir, dir],
+        ] {
+            let (code, out, err) = call(&list);
+            assert_eq!(code, 2, "{out}");
+            assert!(err.starts_with("error: "), "{err}");
+            assert_eq!(err.lines().count(), 1, "{err}");
+        }
+        assert_eq!(call(&["--config", dir, "check", dir]).0, 2);
+    }
+
+    #[test]
+    fn a_passport_and_a_settings_file_saved_with_a_byte_order_mark_are_read() {
+        let work = tempfile::tempdir().unwrap();
+        fs::write(work.path().join("a.txt"), b"1234").unwrap();
+        let folder = work.path().to_str().unwrap();
+        let hash = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
+        let good = work.path().join("good.json");
+        let cfg = work.path().join("c.cfg");
+        fs::write(&good, format!("\u{feff}{}", passport_for(hash))).unwrap();
+        fs::write(&cfg, "\u{feff}require_tool_versions = on\n").unwrap();
+        let (good, cfg) = (good.to_str().unwrap(), cfg.to_str().unwrap());
+        assert_eq!(call(&["check", good]).0, 0);
+        assert_eq!(call(&["--config", cfg, "verify", good, folder]).0, 0);
+    }
+
+    #[test]
+    fn a_path_that_windows_would_read_as_a_device_is_refused_by_hashfiles_and_by_verify() {
+        let work = tempfile::tempdir().unwrap();
+        let folder = work.path().to_str().unwrap();
+        let (code, out, err) = call(&["hashfiles", folder, "NUL"]);
+        assert_eq!(code, 2, "{out}");
+        assert!(err.starts_with("error: "), "{err}");
+        let bad = work.path().join("bad.json");
+        fs::write(
+            &bad,
+            passport_for(&"a".repeat(64)).replace("a.txt", "com1.txt"),
+        )
+        .unwrap();
+        let (code, out, _) = call(&["verify", bad.to_str().unwrap(), folder]);
+        assert_eq!(code, 1, "{out}");
+        assert!(out.contains("PHOENIX-PASS-002"), "{out}");
+        assert!(!out.contains("PHOENIX-PASS-006"), "{out}");
+    }
+
+    #[test]
     fn bad_input_and_bad_arguments_exit_2() {
         let work = tempfile::tempdir().unwrap();
         let broken = work.path().join("broken.json");
