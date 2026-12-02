@@ -23,7 +23,7 @@ pub use passport::{FileRef, Passport};
 pub enum Code {
     /// A hash that is not 64 lower-case hexadecimal digits.
     BadHash,
-    /// A path that is empty, absolute, has `..`, a backslash or a drive.
+    /// A path that is empty, absolute, has `..`, a backslash or a drive, or that Windows would read as a device or another name.
     UnsafePath,
     /// The same path or tool listed twice.
     Duplicate,

@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A path that Windows reads as something else is not a safe path:** the name of a device (`NUL`, `CON`, `AUX`, `PRN`, `COM1` to `COM9`, `LPT1` to `LPT9`, in any case and with any extension), a part that ends in a dot or a space, and the characters `< > " | ? *` or a control character. Such a path in a passport is reported and never read, and `hashfiles` refuses it, so a passport made on one system cannot open a device or point to the same file as another path on another.
+- **A passport or a settings file saved with a byte order mark is read:** editors of Windows put the mark at the start of a UTF-8 file and it was refused.
+- **The settings refuse `max_file_bytes = 0`:** a limit of zero bytes would refuse every passport.
+- **10 more tests** of the Rust code: the device names and the other names, a passport with a device name through `verify` and `hashfiles`, the byte order mark, text that is only spaces or cut inside a letter, a file at exactly the limit, a directory or a file that is not text as input, and the numbers of the settings.
+
 ## [0.0.6] - A passport with nothing to verify no longer passes and duplicates are reported
 
 - **`verify` no longer succeeds when there is nothing to verify:** a passport without inputs or outputs gave "0 findings" and exit code 0 without reading a single file. It is now refused as unusable input.
