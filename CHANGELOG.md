@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The rule for a safe path is the one of the suite:** the checks of this repository for a path (a device name, a part that ends in a dot or a space, a character that no name may hold, a control character, a drive, a backslash, an empty, `.` or `..` part) are replaced by `eh3d-safepath` from EH3D-COMMON, built next to this repository like the other siblings. Nothing that was refused is taken now: a path of more than 1024 bytes, or a part of more than 255, is refused too. 2 more tests of the Rust code compare the shared rule with the old one on a list of awkward paths.
 - **The test count in the README is the current one:** the README in the eight languages says 70 tests of the Rust code, as the status page does; the translations have no native review.
 - **A path that Windows reads as something else is not a safe path:** the name of a device (`NUL`, `CON`, `AUX`, `PRN`, `COM1` to `COM9`, `LPT1` to `LPT9`, in any case and with any extension), a part that ends in a dot or a space, and the characters `< > " | ? *` or a control character. Such a path in a passport is reported and never read, and `hashfiles` refuses it, so a passport made on one system cannot open a device or point to the same file as another path on another.
 - **A passport or a settings file saved with a byte order mark is read:** editors of Windows put the mark at the start of a UTF-8 file and it was refused.
