@@ -4,6 +4,7 @@
 use crate::config::Config;
 use crate::error::PassportError;
 use crate::Code;
+use eh3d_safepath::is_safe_path;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
@@ -86,62 +87,6 @@ pub fn is_sha256(text: &str) -> bool {
         && text
             .bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-}
-
-/// Whether the path is a safe relative path: not empty, not absolute, no drive, no backslash, no empty, `.` or `..` part, and nothing that Windows reads as something
-/// else (a name of a device such as `NUL` or `COM1` with or without an extension, a part that ends in a dot or a space, a character that no name may hold).
-pub fn is_safe_path(path: &str) -> bool {
-    !path.is_empty()
-        && !path.starts_with('/')
-        && !path.contains('\\')
-        && !path.contains(':')
-        && path.split('/').all(is_safe_part)
-}
-
-fn is_safe_part(part: &str) -> bool {
-    !part.is_empty()
-        && part != "."
-        && part != ".."
-        && !part.ends_with('.')
-        && !part.ends_with(' ')
-        && !part
-            .chars()
-            .any(|c| c.is_control() || matches!(c, '<' | '>' | '"' | '|' | '?' | '*'))
-        && !is_device_name(part)
-}
-
-/// Whether Windows takes the name of a file for a device: the part before the first dot, without the spaces that end it, is one of the reserved names in any case.
-fn is_device_name(part: &str) -> bool {
-    let stem = part
-        .split('.')
-        .next()
-        .unwrap_or("")
-        .trim_end_matches(' ')
-        .to_ascii_uppercase();
-    if matches!(
-        stem.as_str(),
-        "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
-    ) {
-        return true;
-    }
-    ["COM", "LPT"].iter().any(|prefix| {
-        stem.strip_prefix(prefix).is_some_and(|digit| {
-            matches!(
-                digit,
-                "1" | "2"
-                    | "3"
-                    | "4"
-                    | "5"
-                    | "6"
-                    | "7"
-                    | "8"
-                    | "9"
-                    | "\u{b9}"
-                    | "\u{b2}"
-                    | "\u{b3}"
-            )
-        })
-    })
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -1364,5 +1309,181 @@ mod tests {
             hash_file(&empty, &at(0)).unwrap(),
             "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
         );
+    }
+
+    /// The rule that this file had of its own before the shared one, kept to show that the shared one refuses everything it refused.
+    mod legacy {
+        /// Whether the path is a safe relative path: not empty, not absolute, no drive, no backslash, no empty, `.` or `..` part, and nothing that Windows reads as something
+        /// else (a name of a device such as `NUL` or `COM1` with or without an extension, a part that ends in a dot or a space, a character that no name may hold).
+        pub fn legacy_is_safe_path(path: &str) -> bool {
+            !path.is_empty()
+                && !path.starts_with('/')
+                && !path.contains('\\')
+                && !path.contains(':')
+                && path.split('/').all(legacy_is_safe_part)
+        }
+
+        fn legacy_is_safe_part(part: &str) -> bool {
+            !part.is_empty()
+                && part != "."
+                && part != ".."
+                && !part.ends_with('.')
+                && !part.ends_with(' ')
+                && !part
+                    .chars()
+                    .any(|c| c.is_control() || matches!(c, '<' | '>' | '"' | '|' | '?' | '*'))
+                && !legacy_is_device_name(part)
+        }
+
+        /// Whether Windows takes the name of a file for a device: the part before the first dot, without the spaces that end it, is one of the reserved names in any case.
+        fn legacy_is_device_name(part: &str) -> bool {
+            let stem = part
+                .split('.')
+                .next()
+                .unwrap_or("")
+                .trim_end_matches(' ')
+                .to_ascii_uppercase();
+            if matches!(
+                stem.as_str(),
+                "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$"
+            ) {
+                return true;
+            }
+            ["COM", "LPT"].iter().any(|prefix| {
+                stem.strip_prefix(prefix).is_some_and(|digit| {
+                    matches!(
+                        digit,
+                        "1" | "2"
+                            | "3"
+                            | "4"
+                            | "5"
+                            | "6"
+                            | "7"
+                            | "8"
+                            | "9"
+                            | "\u{b9}"
+                            | "\u{b2}"
+                            | "\u{b3}"
+                    )
+                })
+            })
+        }
+    }
+
+    #[test]
+    fn the_shared_rule_refuses_every_path_that_the_old_rule_refused() {
+        let mut corpus: Vec<String> = [
+            "",
+            "/",
+            "/a",
+            "a",
+            "a/b.c",
+            "a//b",
+            "a/",
+            "./a",
+            "a/./b",
+            "../a",
+            "a/..",
+            "a\\b",
+            "c:x",
+            "C:/x",
+            "a:b",
+            "nul",
+            "NUL",
+            "nul.txt",
+            "a/Nul.tar.gz",
+            "a/nul .txt",
+            "a/nul  ",
+            "CON",
+            "con.x",
+            "prn",
+            "aux.c",
+            "CONIN$",
+            "conout$.x",
+            "com1",
+            "COM9.txt",
+            "lpt1",
+            "LPT9",
+            "com\u{b9}",
+            "LPT\u{b2}.x",
+            "COM\u{b3} .y",
+            "com0",
+            "com10",
+            "lpt0",
+            "console",
+            "null",
+            "nullable",
+            "out/.nul",
+            "out/a.nul",
+            "a/b ",
+            "a/b.",
+            "a/b...",
+            "a/b?",
+            "a/b*",
+            "a/<b>",
+            "a/\"b\"",
+            "a/b|c",
+            "a/b\nc",
+            "a/b\u{7}",
+            "a/\u{85}b",
+            "a/\u{7f}",
+            "a/b c.txt",
+            "\u{e9}/\u{4e2}\u{6587}.txt",
+            "a/.hidden",
+            "design/board 1.phoenixproj",
+        ]
+        .iter()
+        .map(|s| s.to_string())
+        .collect();
+        // every pair of parts from a list of awkward pieces, joined by `/`, and each piece alone with a suffix
+        let pieces = [
+            "a",
+            "",
+            ".",
+            "..",
+            "nul",
+            "NUL.txt",
+            "com1",
+            "lpt\u{b9}",
+            "x ",
+            "x.",
+            "y?",
+            "z|",
+            "q:",
+            "w\\v",
+            "k\u{1}",
+            "ok.txt",
+            "CONOUT$",
+            "aux ",
+        ];
+        for first in pieces {
+            corpus.push(first.to_string());
+            for second in pieces {
+                corpus.push(format!("{first}/{second}"));
+                corpus.push(format!("/{first}/{second}"));
+            }
+        }
+        for path in &corpus {
+            if !legacy::legacy_is_safe_path(path) {
+                assert!(
+                    !is_safe_path(path),
+                    "the old rule refused {path:?} and the shared one takes it"
+                );
+            } else {
+                assert!(
+                    is_safe_path(path),
+                    "the old rule took {path:?} and the shared one refuses it"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_shared_rule_refuses_what_the_old_rule_did_not_only_by_length() {
+        let part = "a".repeat(256);
+        assert!(legacy::legacy_is_safe_path(&part) && !is_safe_path(&part));
+        let long = vec!["abcdefghij"; 120].join("/");
+        assert!(legacy::legacy_is_safe_path(&long) && !is_safe_path(&long));
+        assert!(is_safe_path(&"a".repeat(255)));
     }
 }

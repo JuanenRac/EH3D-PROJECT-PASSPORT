@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The rule for a safe path is the one of the suite:** the checks of this repository for a path (a device name, a part that ends in a dot or a space, a character that no name may hold, a control character, a drive, a backslash, an empty, `.` or `..` part) are replaced by `eh3d-safepath` from EH3D-COMMON, built next to this repository like the other siblings. Nothing that was refused is taken now: a path of more than 1024 bytes, or a part of more than 255, is refused too. 2 more tests of the Rust code compare the shared rule with the old one on a list of awkward paths.
+
 ## [0.0.7] - Reserved Windows names are not safe paths and files with a byte order mark are read
 
 - **The test count in the README is the current one:** the README in the eight languages says 70 tests of the Rust code, as the status page does; the translations have no native review.
