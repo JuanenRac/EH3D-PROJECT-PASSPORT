@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.7] - Reserved Windows names are not safe paths and files with a byte order mark are read
+
 - **The test count in the README is the current one:** the README in the eight languages says 70 tests of the Rust code, as the status page does; the translations have no native review.
 - **A path that Windows reads as something else is not a safe path:** the name of a device (`NUL`, `CON`, `AUX`, `PRN`, `COM1` to `COM9`, `LPT1` to `LPT9`, in any case and with any extension), a part that ends in a dot or a space, and the characters `< > " | ? *` or a control character. Such a path in a passport is reported and never read, and `hashfiles` refuses it, so a passport made on one system cannot open a device or point to the same file as another path on another.
 - **A passport or a settings file saved with a byte order mark is read:** editors of Windows put the mark at the start of a UTF-8 file and it was refused.
