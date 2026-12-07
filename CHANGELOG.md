@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A result that cannot be written ends with the exit code 2:** an error writing the result (a full disk, a closed pipe) was ignored and the program ended with 0 and a JSON cut short; every write and the flush at the end are now checked.
+- **An input file is read with its size limit held while it is read:** only a regular file is read (a device or a named pipe is refused) and a file that grows past `max_file_bytes` after its size was looked at is refused instead of being read whole.
+- **4 more tests** of the Rust code, for the above.
+
 - **The rule for a safe path is the one of the suite:** the checks of this repository for a path (a device name, a part that ends in a dot or a space, a character that no name may hold, a control character, a drive, a backslash, an empty, `.` or `..` part) are replaced by `eh3d-safepath` from EH3D-COMMON, built next to this repository like the other siblings. Nothing that was refused is taken now: a path of more than 1024 bytes, or a part of more than 255, is refused too. 2 more tests of the Rust code compare the shared rule with the old one on a list of awkward paths.
 
 ## [0.0.7] - Reserved Windows names are not safe paths and files with a byte order mark are read
