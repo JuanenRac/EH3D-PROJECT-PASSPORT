@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-PROJECT-PASSPORT - src/passport.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The passport: its sections, the checks, the canonical hash, the comparison with the files of a folder and the comparison of two passports.
 
