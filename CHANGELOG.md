@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **An optional seal for a passport (`seal`, `verify-seal`):** `seal` prints a small JSON file with the SHA-256 of the canonical passport and an HMAC-SHA256 of it (with a fixed text in front, so the seal cannot be taken for another use of the same key) made with the key of a file; `verify-seal` says whether the passport is the one that was sealed (exit 0), was changed after it was sealed or is the seal of another passport (exit 1), or was sealed with another key or has a forged keyed hash (exit 1). The same passport in another order of its sections has the same seal. It is a shared secret and not a signature with a public key. The key is the text of the file without its line end, between `min_key_bytes` (16 by default) and `max_key_bytes` (1024) bytes, and it is never printed, not even in an error. Nothing requires a seal: a passport without one is as valid as before. The algorithm is checked against the published test vectors.
+- **19 more tests** of the Rust code for the above, among them a seeded campaign in which a seal never verifies with another key or another passport, the change of every one of the 64 characters of the keyed hash and of every byte of the key, and the refusal of a seal file with an algorithm, a hash or a field that is not the expected one. Written on a branch and run on one computer only (`cargo clippy -D warnings` and `cargo test`).
+
 ## [0.0.8] - Files are read with their size limit held, and a result that cannot be written is told
 
 - **Every code file carries the header of authorship with the mail of the author:** the name of the repository and the path of the file, the author with his mail and the licence; `tools/headers.py` writes it (`--write`) and `tools/ci_validate.py` fails on a code file without it.

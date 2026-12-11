@@ -46,14 +46,14 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images et les 68 tests de la base tournent dans la CI et réussissent. |
-| Tests | 🟡 | Les 74 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des données faites par les tests eux-mêmes, dont un dossier de projet simulé avec des pannes à graine fixe (un fichier absent, modifié, tronqué, allongé ou remplacé par un dossier) et sa réparation. |
+| Tests | 🟡 | Les 95 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des données faites par les tests eux-mêmes, dont un dossier de projet simulé avec des pannes à graine fixe (un fichier absent, modifié, tronqué, allongé ou remplacé par un dossier) et sa réparation. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
-| Fonction prévue | 🟠 | Écrit : les sections du passeport, les contrôles, le hash canonique, la comparaison avec les fichiers d'un dossier et entre deux passeports. Non écrit : le générateur depuis un projet, la reconstruction des fichiers de fabrication et la signature facultative. |
-| Exigences | 🟠 | 5 des 6 exigences sont au stade de prototype ; la signature facultative (PPAS-005) est seulement prévue. Aucune n'est validée. |
+| Fonction prévue | 🟠 | Écrit : les sections du passeport, les contrôles, le hash canonique, la comparaison avec les fichiers d'un dossier et entre deux passeports. Non écrit : le générateur depuis un projet, la reconstruction des fichiers de fabrication et une signature à clé publique. |
+| Exigences | 🟠 | Les 6 exigences sont au stade de prototype ; le sceau facultatif (PPAS-005) est un hachage à clé avec un secret partagé, pas une signature à clé publique, et n'a tourné que sur des données faites par les tests. Aucune n'est validée. |
 
 ## 🎯 Présentation
 
-* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui contrôlent un passeport (`check`), le comparent à un dossier (`verify`), affichent son hash (`hash`), comparent deux passeports (`compare`) et calculent le hash de fichiers (`hashfiles`). **Prévu :** le générateur depuis un projet, la reconstruction des fichiers de fabrication, la signature facultative et un type de tâche du serveur.
+* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui contrôlent un passeport (`check`), le comparent à un dossier (`verify`), affichent son hash (`hash`), comparent deux passeports (`compare`) et calculent le hash de fichiers (`hashfiles`). Il scelle aussi un passeport avec une clé et vérifie le sceau (`seal`, `verify-seal`) : un hachage à clé avec un secret partagé qui montre que le passeport n'a pas changé depuis son scellement ; c'est facultatif, la clé n'est jamais affichée et un passeport sans sceau est aussi valable qu'avant. **Prévu :** le générateur depuis un projet, la reconstruction des fichiers de fabrication, la signature facultative et un type de tâche du serveur.
 
 ## 🧩 Rôle dans EH3D
 

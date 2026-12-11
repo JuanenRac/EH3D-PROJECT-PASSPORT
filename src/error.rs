@@ -33,6 +33,9 @@ pub enum PassportError {
         /// The key as written.
         key: String,
     },
+    /// The seal or its key cannot be used. The text never holds the key.
+    #[error("the seal cannot be used: {0}")]
+    Seal(String),
     /// The passport is not valid JSON of the expected shape.
     #[error("the passport cannot be read: {0}")]
     BadJson(String),

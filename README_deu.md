@@ -46,14 +46,14 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Prüfung der Bilder und die 68 Tests der Basis laufen in der CI und bestehen. |
-| Tests | 🟡 | Die 74 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen, darunter ein simulierter Projektordner mit festen Zufallsfehlern (eine Datei fehlt, ist verändert, gekürzt, verlängert oder durch einen Ordner ersetzt) und seine Reparatur. |
+| Tests | 🟡 | Die 95 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen, darunter ein simulierter Projektordner mit festen Zufallsfehlern (eine Datei fehlt, ist verändert, gekürzt, verlängert oder durch einen Ordner ersetzt) und seine Reparatur. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
-| Geplante Funktion | 🟠 | Geschrieben: die Abschnitte des Passes, die Prüfungen, der kanonische Hash, der Vergleich mit den Dateien eines Ordners und zwischen zwei Pässen. Nicht geschrieben: der Generator aus einem Projekt, der Neuaufbau der Fertigungsdateien und die optionale Signatur. |
-| Anforderungen | 🟠 | 5 der 6 Anforderungen sind im Prototyp; die optionale Signatur (PPAS-005) ist nur geplant. Keine ist validiert. |
+| Geplante Funktion | 🟠 | Geschrieben: die Abschnitte des Passes, die Prüfungen, der kanonische Hash, der Vergleich mit den Dateien eines Ordners und zwischen zwei Pässen. Nicht geschrieben: der Generator aus einem Projekt, der Neuaufbau der Fertigungsdateien und eine Signatur mit öffentlichem Schlüssel. |
+| Anforderungen | 🟠 | Die 6 Anforderungen sind im Prototyp; das optionale Siegel (PPAS-005) ist ein Hash mit gemeinsamem Geheimnis, keine Signatur mit öffentlichem Schlüssel, und lief nur mit Daten, die die Tests erzeugen. Keine ist validiert. |
 
 ## 🎯 Überblick
 
-* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die einen Pass prüfen (`check`), mit einem Ordner vergleichen (`verify`), seinen Hash ausgeben (`hash`), zwei Pässe vergleichen (`compare`) und Dateien hashen (`hashfiles`). **Geplant:** der Generator aus einem Projekt, der Neuaufbau der Fertigungsdateien, die optionale Signatur und eine Art Serveraufgabe.
+* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die einen Pass prüfen (`check`), mit einem Ordner vergleichen (`verify`), seinen Hash ausgeben (`hash`), zwei Pässe vergleichen (`compare`) und Dateien hashen (`hashfiles`). Es versiegelt auch einen Pass mit einem Schlüssel und prüft das Siegel (`seal`, `verify-seal`): ein Hash mit gemeinsamem Geheimnis, der zeigt, dass der Pass seit dem Versiegeln nicht geändert wurde; es ist optional, der Schlüssel wird nie ausgegeben, und ein Pass ohne Siegel ist so gültig wie zuvor. **Geplant:** der Generator aus einem Projekt, der Neuaufbau der Fertigungsdateien, die optionale Signatur und eine Art Serveraufgabe.
 
 ## 🧩 Rolle in EH3D
 

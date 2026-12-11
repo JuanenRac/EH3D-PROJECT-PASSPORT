@@ -18,7 +18,7 @@ The technical passport of a project: one record that holds what is needed to rev
 ## What it will not do
 
 * It is not a certificate and makes no claim of compliance with any standard.
-* No signing key is ever stored in a repository, and a signature is never required to open a local project.
+* No key of a seal or of a signature is ever stored in a repository, and a seal is never required to open a local project.
 * It does not run checks itself: it records the results of the other tools and their versions.
 * It does not build a passport from a project yet, and it does not rebuild the manufacturing files from one.
 * It does not claim that anything was proven on a real project: the evidence of every capability is `simulator` or `host-test`.

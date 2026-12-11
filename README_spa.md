@@ -46,14 +46,14 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 68 pruebas de la base se ejecutan en el CI y pasan. |
-| Pruebas | 🟡 | Las 74 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas, incluida una carpeta de proyecto simulada con fallos de semilla fija (un archivo ausente, alterado, cortado, ampliado o sustituido por una carpeta) y su reparación. |
+| Pruebas | 🟡 | Las 95 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas, incluida una carpeta de proyecto simulada con fallos de semilla fija (un archivo ausente, alterado, cortado, ampliado o sustituido por una carpeta) y su reparación. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
-| Función planificada | 🟠 | Escrito: las secciones del pasaporte, las comprobaciones, el hash canónico, la comparación con los ficheros de una carpeta y entre dos pasaportes. Sin escribir: el generador desde un proyecto, la reconstrucción de los ficheros de fabricación y la firma opcional. |
-| Requisitos | 🟠 | 5 de los 6 requisitos están en prototipo; la firma opcional (PPAS-005) solo está planificada. Ninguno está validado. |
+| Función planificada | 🟠 | Escrito: las secciones del pasaporte, las comprobaciones, el hash canónico, la comparación con los ficheros de una carpeta y entre dos pasaportes. Sin escribir: el generador desde un proyecto, la reconstrucción de los ficheros de fabricación y una firma con clave pública. |
+| Requisitos | 🟠 | Los 6 requisitos están en prototipo; el sello opcional (PPAS-005) es un hash con clave y secreto compartido, no una firma con clave pública, y solo se ha ejecutado con datos hechos por las pruebas. Ninguno está validado. |
 
 ## 🎯 Resumen
 
-* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que comprueban un pasaporte (`check`), lo comparan con una carpeta (`verify`), muestran su hash (`hash`), comparan dos pasaportes (`compare`) y calculan el hash de ficheros (`hashfiles`). **Planificado:** el generador desde un proyecto, la reconstrucción de los ficheros de fabricación, la firma opcional y un tipo de tarea del servidor.
+* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que comprueban un pasaporte (`check`), lo comparan con una carpeta (`verify`), muestran su hash (`hash`), comparan dos pasaportes (`compare`) y calculan el hash de ficheros (`hashfiles`). También sella un pasaporte con una clave y comprueba el sello (`seal`, `verify-seal`): un hash con clave y secreto compartido que muestra que el pasaporte no cambió desde que se selló; es opcional, la clave nunca se imprime y un pasaporte sin sello es tan válido como antes. **Planificado:** el generador desde un proyecto, la reconstrucción de los ficheros de fabricación, la firma opcional y un tipo de tarea del servidor.
 
 ## 🧩 Papel en EH3D
 

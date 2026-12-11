@@ -21,6 +21,10 @@ pub struct Config {
     pub require_tool_versions: bool,
     /// A file to hash that is a symbolic link, or that is reached through a folder of the project that is one, is refused (the link could point outside the folder of the project). Off: links are followed.
     pub reject_symlinks: bool,
+    /// The shortest key, in bytes, that `seal` and `verify-seal` accept (a short key is easy to guess).
+    pub min_key_bytes: usize,
+    /// The longest key, in bytes, that `seal` and `verify-seal` read.
+    pub max_key_bytes: usize,
 }
 
 impl Default for Config {
@@ -31,6 +35,8 @@ impl Default for Config {
             max_hashed_bytes: 4 * 1024 * 1024 * 1024,
             require_tool_versions: true,
             reject_symlinks: true,
+            min_key_bytes: 16,
+            max_key_bytes: 1024,
         }
     }
 }
@@ -82,6 +88,21 @@ impl Config {
                         return Err(bad());
                     }
                     config.max_entries = n;
+                }
+                "min_key_bytes" | "max_key_bytes" => {
+                    let n: usize = value.parse().map_err(|_| bad())?;
+                    // a key of no bytes would seal everything with the same value, and a bound of no bytes would refuse every key
+                    if n == 0 {
+                        return Err(bad());
+                    }
+                    if key == "min_key_bytes" {
+                        config.min_key_bytes = n;
+                    } else {
+                        config.max_key_bytes = n;
+                    }
+                    if config.min_key_bytes > config.max_key_bytes {
+                        return Err(bad());
+                    }
                 }
                 "reject_symlinks" => config.reject_symlinks = flag(value).ok_or_else(bad)?,
                 "require_tool_versions" => {

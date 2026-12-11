@@ -11,6 +11,7 @@
 use crate::config::Config;
 use crate::error::PassportError;
 use crate::passport::{hash_files, Finding, Passport};
+use crate::seal::Status;
 use std::fs;
 use std::io::{Read, Write};
 use std::path::Path;
@@ -22,7 +23,10 @@ eh3d-project-passport [--config FILE] <command>
   verify <passport.json> <folder>          compare the files of the folder with the passport (the folder is only read)
   hash <passport.json>                     print the SHA-256 of the canonical passport
   compare <a.json> <b.json>                print what differs between two passports
-  hashfiles <folder> <path>...             print the references (path and SHA-256) of files of the folder, for writing a passport
+  seal <passport.json> <key-file>          print the optional seal of the passport (an HMAC-SHA256 of its hash made with the key of the file; the key is never printed)
+  verify-seal <passport.json> <seal.json> <key-file>
+                                           say whether the passport is the one that was sealed with that key (exit 1 when it is not)
+  hashfiles <folder> <path>...            print the references (path and SHA-256) of files of the folder, for writing a passport
 
 Exit codes: 0 nothing found or equal, 1 findings or different, 2 unusable input.
 ";
@@ -152,6 +156,13 @@ fn run_unchecked(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i
     }
 }
 
+/// The key of a key file: read within the bounds of the settings, and never printed.
+fn read_key(path: &str, config: &Config) -> Result<Vec<u8>, Option<PassportError>> {
+    let bound = (config.max_key_bytes as u64).saturating_add(2);
+    let text = read_text(Path::new(path), bound).map_err(Some)?;
+    crate::seal::key_from_text(text.as_bytes(), config).map_err(Some)
+}
+
 fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<PassportError>> {
     let mut args = args.to_vec();
     let mut config = Config::default();
@@ -195,6 +206,39 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<Passport
                 let _ = writeln!(out, "{}", one_line(line));
             }
             Ok(if lines.is_empty() { 0 } else { 1 })
+        }
+        ["seal", _, key_file] => {
+            let passport = load(&args[1])?;
+            let key = read_key(key_file, &config)?;
+            let sealed = crate::seal::seal(&passport, &key);
+            let _ = writeln!(out, "{}", sealed.to_json().map_err(Some)?);
+            Ok(0)
+        }
+        ["verify-seal", _, seal_file, key_file] => {
+            let passport = load(&args[1])?;
+            let text = read_text(Path::new(seal_file), config.max_file_bytes).map_err(Some)?;
+            let sealed = crate::seal::Seal::from_json(&text, &config).map_err(Some)?;
+            let key = read_key(key_file, &config)?;
+            match sealed.verify(&passport, &key) {
+                Status::Valid => {
+                    let _ = writeln!(out, "valid: the passport is the one that was sealed");
+                    Ok(0)
+                }
+                Status::Modified => {
+                    let _ = writeln!(
+                        out,
+                        "not valid: the seal covers another passport (it was changed after it was sealed)"
+                    );
+                    Ok(1)
+                }
+                Status::WrongKeyOrForged => {
+                    let _ = writeln!(
+                        out,
+                        "not valid: the keyed hash does not match (another key, or a forged seal)"
+                    );
+                    Ok(1)
+                }
+            }
         }
         ["hashfiles", folder, paths @ ..] if !paths.is_empty() => {
             let paths: Vec<String> = paths.iter().map(|p| p.to_string()).collect();

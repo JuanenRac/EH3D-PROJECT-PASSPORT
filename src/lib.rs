@@ -19,6 +19,7 @@ pub mod cli;
 pub mod config;
 pub mod error;
 pub mod passport;
+pub mod seal;
 
 pub use error::PassportError;
 pub use passport::{FileRef, Passport};

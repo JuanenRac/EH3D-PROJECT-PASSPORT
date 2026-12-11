@@ -46,14 +46,14 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Verificações do repositório | 🟡 | A verificação do repositório, a das imagens e os 68 testes da base correm na CI e passam. |
-| Testes | 🟡 | Os 74 testes do código Rust e os 68 da base passam num computador. Usam apenas dados feitos pelos próprios testes, incluindo uma pasta de projeto simulada com avarias de semente fixa (um ficheiro em falta, alterado, cortado, aumentado ou substituído por uma pasta) e a sua reparação. |
+| Testes | 🟡 | Os 95 testes do código Rust e os 68 da base passam num computador. Usam apenas dados feitos pelos próprios testes, incluindo uma pasta de projeto simulada com avarias de semente fixa (um ficheiro em falta, alterado, cortado, aumentado ou substituído por uma pasta) e a sua reparação. |
 | Hardware real | 🟠 | Não foi executado em nenhuma máquina nem placa: nada aqui foi experimentado em hardware. |
-| Função planeada | 🟠 | Escrito: as secções do passaporte, as verificações, o hash canónico, a comparação com os ficheiros de uma pasta e entre dois passaportes. Por escrever: o gerador a partir de um projeto, a reconstrução dos ficheiros de fabrico e a assinatura opcional. |
-| Requisitos | 🟠 | 5 dos 6 requisitos estão em protótipo; a assinatura opcional (PPAS-005) está apenas planeada. Nenhum está validado. |
+| Função planeada | 🟠 | Escrito: as secções do passaporte, as verificações, o hash canónico, a comparação com os ficheiros de uma pasta e entre dois passaportes. Por escrever: o gerador a partir de um projeto, a reconstrução dos ficheiros de fabrico e uma assinatura com chave pública. |
+| Requisitos | 🟠 | Os 6 requisitos estão em protótipo; o selo opcional (PPAS-005) é um hash com chave e segredo partilhado, não uma assinatura com chave pública, e só correu com dados feitos pelos testes. Nenhum está validado. |
 
 ## 🎯 Visão geral
 
-* **O que existe:** uma biblioteca e uma linha de comandos, sem janela, que verificam um passaporte (`check`), comparam-no com uma pasta (`verify`), mostram o seu hash (`hash`), comparam dois passaportes (`compare`) e calculam o hash de ficheiros (`hashfiles`). **Planeado:** o gerador a partir de um projeto, a reconstrução dos ficheiros de fabrico, a assinatura opcional e um tipo de tarefa do servidor.
+* **O que existe:** uma biblioteca e uma linha de comandos, sem janela, que verificam um passaporte (`check`), comparam-no com uma pasta (`verify`), mostram o seu hash (`hash`), comparam dois passaportes (`compare`) e calculam o hash de ficheiros (`hashfiles`). Sela também um passaporte com uma chave e verifica o selo (`seal`, `verify-seal`): um hash com chave e segredo partilhado que mostra que o passaporte não mudou desde que foi selado; é opcional, a chave nunca é impressa e um passaporte sem selo é tão válido como antes. **Planeado:** o gerador a partir de um projeto, a reconstrução dos ficheiros de fabrico, a assinatura opcional e um tipo de tarefa do servidor.
 
 ## 🧩 Papel no EH3D
 
