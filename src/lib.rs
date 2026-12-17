@@ -8,7 +8,7 @@
 //!
 //! A passport lists, in sections that are always written (an empty section is written as empty, never left out), the tools and their versions, the input files
 //! of the design, the output files (manufacturing files and packages) with their SHA-256, the results of the checks, the known limitations and the pending
-//! decisions. It reads no clock: a date is text the person supplies. It is canonical, so the same content gives the same hash, and `verify` reads the files
+//! decisions; a passport may also cite the records of laboratory tests in an optional section, `records`, that is not written when it is empty. It reads no clock: a date is text the person supplies. It is canonical, so the same content gives the same hash, and `verify` reads the files
 //! of a folder (never writing to them) and says which ones are missing or are no longer what the passport recorded.
 //!
 //! The optional signature of a passport is not written yet.
@@ -22,7 +22,7 @@ pub mod passport;
 pub mod seal;
 
 pub use error::PassportError;
-pub use passport::{FileRef, Passport};
+pub use passport::{FileRef, Passport, RecordRef};
 
 /// The stable code of a finding. Codes are never reused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -179,6 +179,7 @@ pub mod sim {
                     .map(reference)
                     .collect(),
                 checks: vec![],
+                records: vec![],
                 limitations: vec![],
                 pending: vec![],
             }

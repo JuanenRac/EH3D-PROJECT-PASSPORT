@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because nothing of this program has been run on a real project or with real manufacturing files.
 
-The register has 22 requirements: 16 implemented, 6 prototype, 0 planned and 0 validated. By progress: 16 done, 6 partial, 0 pending and 0 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 23 requirements: 17 implemented, 6 prototype, 0 planned and 0 validated. By progress: 17 done, 6 partial, 0 pending and 0 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -56,3 +56,4 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | PPAS-020 | A seeded campaign finds exactly the files it broke and repeats exactly. | implemented | done | simulator | `src/lib::a_seeded_campaign_finds_exactly_the_files_it_broke_and_repeats_exactly` | - |
 | PPAS-021 | A file over the limit stops verify with an error and the default limit recovers. | implemented | done | simulator | `src/lib::a_file_over_the_limit_stops_verify_with_an_error_and_the_default_limit_recovers` | - |
 | PPAS-022 | An unsafe path in the passport is reported and never read. | implemented | done | simulator | `src/lib::an_unsafe_path_in_the_passport_is_reported_and_never_read` | - |
+| PPAS-023 | The passport cites the records of laboratory tests in a section of its own, which an older passport does not need. | implemented | done | host-test | `src/passport::a_passport_cites_the_records_of_laboratory_tests_in_a_section_of_its_own` | A record is cited by the name of its data file and the SHA-256 of the record; the section is not written when it is empty, so a passport without records keeps its bytes, its hash and its seal. Nothing here reads a record. |
