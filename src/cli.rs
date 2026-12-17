@@ -12,8 +12,9 @@ use crate::config::Config;
 use crate::error::PassportError;
 use crate::passport::{hash_files, Finding, Passport};
 use crate::seal::Status;
-use std::fs;
-use std::io::{Read, Write};
+use eh3d_cli_kit::out::CheckedOut;
+use eh3d_cli_kit::text::one_line;
+use std::io::Write;
 use std::path::Path;
 
 const USAGE: &str = "\
@@ -31,38 +32,6 @@ eh3d-project-passport [--config FILE] <command>
 Exit codes: 0 nothing found or equal, 1 findings or different, 2 unusable input.
 ";
 
-fn read_text(path: &Path, limit: u64) -> Result<String, PassportError> {
-    let io = |source| PassportError::Io {
-        path: path.to_path_buf(),
-        source,
-    };
-    let meta = fs::metadata(path).map_err(io)?;
-    // a device or a pipe says it has no bytes and then never stops, so only a regular file is read
-    if !meta.is_file() {
-        return Err(io(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            "it is not a regular file",
-        )));
-    }
-    if meta.len() > limit {
-        return Err(PassportError::TooLarge { what: "input file" });
-    }
-    // the limit holds also for a file that grows while it is read
-    let mut bytes = Vec::new();
-    fs::File::open(path)
-        .and_then(|file| file.take(limit.saturating_add(1)).read_to_end(&mut bytes))
-        .map_err(io)?;
-    if bytes.len() as u64 > limit {
-        return Err(PassportError::TooLarge { what: "input file" });
-    }
-    String::from_utf8(bytes).map_err(|_| {
-        io(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "stream did not contain valid UTF-8",
-        ))
-    })
-}
-
 fn print_findings(findings: &[Finding], out: &mut dyn Write) {
     for f in findings {
         let line = format!("{} [{}]: {}", f.code.as_str(), f.subject, f.message);
@@ -71,26 +40,33 @@ fn print_findings(findings: &[Finding], out: &mut dyn Write) {
     let _ = writeln!(out, "# {} findings", findings.len());
 }
 
-/// A text from an input file, fit to print on one line: control characters and the Unicode line and paragraph separators become spaces.
-/// Only what is printed goes through here; what is compared or hashed does not.
-fn one_line(text: &str) -> String {
-    text.chars()
-        .map(|c| {
-            if c.is_control() || matches!(c, '\u{2028}' | '\u{2029}') {
-                ' '
-            } else {
-                c
+/// Reads an input file by the rule of the suite (`eh3d-cli-kit`): only a regular file, never more than the limit, UTF-8.
+fn read_text(path: &Path, limit: u64) -> Result<String, PassportError> {
+    eh3d_cli_kit::text::read_text(path, limit).map_err(|error| {
+        let io = |kind, message: &str| PassportError::Io {
+            path: path.to_path_buf(),
+            source: std::io::Error::new(kind, message.to_string()),
+        };
+        match error.code {
+            eh3d_safepath::SafeCode::TooLarge => PassportError::TooLarge { what: "input file" },
+            eh3d_safepath::SafeCode::NotRegularFile => {
+                io(std::io::ErrorKind::InvalidInput, "it is not a regular file")
             }
-        })
-        .collect()
+            eh3d_safepath::SafeCode::NotUtf8 => io(
+                std::io::ErrorKind::InvalidData,
+                "stream did not contain valid UTF-8",
+            ),
+            _ => PassportError::Io {
+                path: path.to_path_buf(),
+                source: std::io::Error::other(error.detail),
+            },
+        }
+    })
 }
 
 /// Run the command line with the given arguments (without the program name). Returns the exit code.
 pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
-    let mut checked = CheckedOut {
-        inner: out,
-        error: None,
-    };
+    let mut checked = CheckedOut::new(out);
     let code = run_unchecked(args, &mut checked, err);
     match checked.finish() {
         Ok(()) => code,
@@ -98,46 +74,6 @@ pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
             let _ = writeln!(err, "error: the result could not be written: {error}");
             2
         }
-    }
-}
-
-/// The output of the command line. It keeps the first error of a write and the flush at the end is checked, so a result cut short (a full disk, a
-/// closed pipe) ends with the exit code 2 and is never taken for a whole one.
-struct CheckedOut<'a> {
-    inner: &'a mut dyn Write,
-    error: Option<std::io::Error>,
-}
-
-impl CheckedOut<'_> {
-    /// The first error of a write, or the error of the last flush.
-    fn finish(mut self) -> std::io::Result<()> {
-        match self.error.take() {
-            Some(error) => Err(error),
-            None => self.inner.flush(),
-        }
-    }
-
-    fn keep<T>(&mut self, result: std::io::Result<T>) -> std::io::Result<T> {
-        result.map_err(|error| {
-            let kind = error.kind();
-            self.error.get_or_insert(error);
-            std::io::Error::from(kind)
-        })
-    }
-}
-
-impl Write for CheckedOut<'_> {
-    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
-        if self.error.is_some() {
-            return Err(std::io::Error::other("an earlier write failed"));
-        }
-        let result = self.inner.write(buf);
-        self.keep(result)
-    }
-
-    fn flush(&mut self) -> std::io::Result<()> {
-        let result = self.inner.flush();
-        self.keep(result)
     }
 }
 
@@ -255,6 +191,7 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<Passport
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
 
     fn call(list: &[&str]) -> (i32, String, String) {
         let args: Vec<String> = list.iter().map(|s| s.to_string()).collect();
@@ -513,10 +450,7 @@ mod output_and_input_tests {
     #[test]
     fn a_write_that_fails_is_kept_and_the_later_ones_fail_too() {
         let mut sink = Broken;
-        let mut out = CheckedOut {
-            inner: &mut sink,
-            error: None,
-        };
+        let mut out = CheckedOut::new(&mut sink);
         assert!(writeln!(out, "first").is_err());
         assert!(writeln!(out, "second").is_err());
         let error = out.finish().unwrap_err();
@@ -526,17 +460,11 @@ mod output_and_input_tests {
     #[test]
     fn the_flush_at_the_end_is_checked() {
         let mut sink = FailsOnFlush(Vec::new());
-        let mut out = CheckedOut {
-            inner: &mut sink,
-            error: None,
-        };
+        let mut out = CheckedOut::new(&mut sink);
         writeln!(out, "all of it").unwrap();
         assert!(out.finish().is_err());
         let mut fine = Vec::new();
-        let mut out = CheckedOut {
-            inner: &mut fine,
-            error: None,
-        };
+        let mut out = CheckedOut::new(&mut fine);
         writeln!(out, "all of it").unwrap();
         out.finish().unwrap();
         assert_eq!(fine, b"all of it\n");

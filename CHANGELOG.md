@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The checked output, the text of a file printed on one line and the bounded read of an input file come from the shared command kit:** `eh3d-cli-kit` of EH3D-COMMON holds what the command line carried as its own copy; the exit codes are the convention of the whole suite and do not change: 0 done, 1 a check that did not pass, 2 a wrong use or an input that cannot be used.
+
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
 
 - **An optional seal for a passport (`seal`, `verify-seal`):** `seal` prints a small JSON file with the SHA-256 of the canonical passport and an HMAC-SHA256 of it (with a fixed text in front, so the seal cannot be taken for another use of the same key) made with the key of a file; `verify-seal` says whether the passport is the one that was sealed (exit 0), was changed after it was sealed or is the seal of another passport (exit 1), or was sealed with another key or has a forged keyed hash (exit 1). The same passport in another order of its sections has the same seal. It is a shared secret and not a signature with a public key. The key is the text of the file without its line end, between `min_key_bytes` (16 by default) and `max_key_bytes` (1024) bytes, and it is never printed, not even in an error. Nothing requires a seal: a passport without one is as valid as before. The algorithm is checked against the published test vectors.
