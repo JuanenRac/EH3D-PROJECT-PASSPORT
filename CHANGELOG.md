@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A section of its own for the records of laboratory tests:** a passport may have `records`, a list of the data file and the SHA-256 of each record that it cites; the section is optional and is not written when it is empty, so a passport without records keeps its bytes, its hash and its seal, and an older passport is read as before. Records are sorted like the other sections, a bad hash, an unsafe name or a record listed twice is a finding, and the comparison of two passports says which record was added, removed or changed. 6 new tests.
+
 ## [0.0.9] - Files are read with their size limit held, and a result that cannot be written is told
 
 - **The lints are the same block in every Rust repository of the suite:** `[workspace.lints.rust]` refuses unsafe code and `[workspace.lints.clippy]` denies the default groups plus `dbg_macro`, `todo` and `unimplemented`; every package takes the block with `[lints] workspace = true`.

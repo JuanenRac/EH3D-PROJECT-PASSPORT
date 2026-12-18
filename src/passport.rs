@@ -52,7 +52,17 @@ pub struct CheckRef {
     pub report_sha256: String,
 }
 
-/// The passport. Every section is required: an empty one is written as empty.
+/// A record of a laboratory test that the passport cites: the data file of the record and the SHA-256 of the record.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RecordRef {
+    /// The data file of the record, relative to the folder of the project, with `/` separators.
+    pub name: String,
+    /// The SHA-256 of the record (64 lower-case hexadecimal digits).
+    pub record_sha256: String,
+}
+
+/// The passport. Every section is required except `records`, which an older passport does not have: an empty section is written as empty, and an empty `records` is not written at all.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Passport {
@@ -69,6 +79,9 @@ pub struct Passport {
     pub outputs: Vec<FileRef>,
     /// The results of the checks.
     pub checks: Vec<CheckRef>,
+    /// The records of laboratory tests the passport cites, by their SHA-256. Not written when empty, so a passport without records keeps its bytes and its hash.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub records: Vec<RecordRef>,
     /// The known limitations.
     pub limitations: Vec<String>,
     /// The decisions still pending.
@@ -207,6 +220,7 @@ impl Passport {
             passport.inputs.len(),
             passport.outputs.len(),
             passport.checks.len(),
+            passport.records.len(),
             passport.limitations.len(),
             passport.pending.len(),
         ]
@@ -233,6 +247,8 @@ impl Passport {
         p.checks.sort_by(|a, b| {
             (&a.name, &a.verdict, &a.report_sha256).cmp(&(&b.name, &b.verdict, &b.report_sha256))
         });
+        p.records
+            .sort_by(|a, b| (&a.name, &a.record_sha256).cmp(&(&b.name, &b.record_sha256)));
         p.limitations.sort();
         p.pending.sort();
         p
@@ -314,6 +330,30 @@ impl Passport {
                     Code::BadHash,
                     &c.name,
                     "the hash of the report is not 64 lower-case hexadecimal digits",
+                ));
+            }
+        }
+        let mut record_names = BTreeMap::new();
+        for r in &self.records {
+            if !is_safe_path(&r.name) {
+                out.push(f(
+                    Code::UnsafePath,
+                    &r.name,
+                    "the data file of the record is not a safe relative path",
+                ));
+            }
+            if !is_sha256(&r.record_sha256) {
+                out.push(f(
+                    Code::BadHash,
+                    &r.name,
+                    "the hash of the record is not 64 lower-case hexadecimal digits",
+                ));
+            }
+            if record_names.insert(r.name.as_str(), ()).is_some() {
+                out.push(f(
+                    Code::Duplicate,
+                    &r.name,
+                    "the record is listed more than once",
                 ));
             }
         }
@@ -427,6 +467,23 @@ impl Passport {
         for name in cb.keys().filter(|n| !ca.contains_key(*n)) {
             out.push(format!("check added: {name}"));
         }
+        let records = |p: &Passport| -> BTreeMap<String, String> {
+            p.records
+                .iter()
+                .map(|r| (r.name.clone(), r.record_sha256.clone()))
+                .collect()
+        };
+        let (ra, rb) = (records(&a), records(&b));
+        for (name, ha) in &ra {
+            match rb.get(name) {
+                None => out.push(format!("record removed: {name}")),
+                Some(hb) if hb != ha => out.push(format!("record changed: {name}")),
+                _ => {}
+            }
+        }
+        for name in rb.keys().filter(|n| !ra.contains_key(*n)) {
+            out.push(format!("record added: {name}"));
+        }
         for (section, la, lb) in [
             ("limitation", &a.limitations, &b.limitations),
             ("pending", &a.pending, &b.pending),
@@ -503,6 +560,7 @@ mod tests {
                 verdict: "pass".into(),
                 report_sha256: sha('c'),
             }],
+            records: vec![],
             limitations: vec!["never built on a machine".into()],
             pending: vec![],
         }
@@ -1490,5 +1548,87 @@ mod tests {
         let long = vec!["abcdefghij"; 120].join("/");
         assert!(legacy::legacy_is_safe_path(&long) && !is_safe_path(&long));
         assert!(is_safe_path(&"a".repeat(255)));
+    }
+
+    fn with_record(name: &str, hash: char) -> Passport {
+        let mut p = sample();
+        p.records.push(RecordRef {
+            name: name.into(),
+            record_sha256: sha(hash),
+        });
+        p
+    }
+
+    #[test]
+    fn a_passport_cites_the_records_of_laboratory_tests_in_a_section_of_its_own() {
+        let p = with_record("lab/sweep.csv", 'd');
+        assert!(codes(&p).is_empty());
+        let json = p.to_json().unwrap();
+        assert!(json.contains("\"records\""));
+        let back = Passport::from_json(&json, &Config::default()).unwrap();
+        assert_eq!(back.records, p.records);
+        assert_eq!(back.hash(), p.hash());
+        // a record is part of the content: citing one changes the hash
+        assert_ne!(p.hash(), sample().hash());
+    }
+
+    #[test]
+    fn a_passport_without_records_keeps_its_bytes_and_its_hash_and_an_older_one_is_read() {
+        let json = sample().to_json().unwrap();
+        assert!(!json.contains("records"));
+        let back = Passport::from_json(&json, &Config::default()).unwrap();
+        assert!(back.records.is_empty());
+        assert_eq!(back.hash(), sample().hash());
+    }
+
+    #[test]
+    fn the_records_are_sorted_so_that_their_order_does_not_matter() {
+        let mut a = with_record("lab/b.csv", 'd');
+        a.records.push(RecordRef {
+            name: "lab/a.csv".into(),
+            record_sha256: sha('e'),
+        });
+        let mut b = a.clone();
+        b.records.reverse();
+        assert_eq!(a.hash(), b.hash());
+        assert_eq!(a.to_json().unwrap(), b.to_json().unwrap());
+        assert!(a.compare(&b).is_empty());
+    }
+
+    #[test]
+    fn a_bad_record_hash_an_unsafe_name_and_a_record_listed_twice_are_flagged() {
+        let mut p = with_record("../secret.csv", 'd');
+        p.records[0].record_sha256 = "ABC".into();
+        p.records.push(p.records[0].clone());
+        let found = codes(&p);
+        assert!(found.contains(&Code::UnsafePath));
+        assert!(found.contains(&Code::BadHash));
+        assert!(found.contains(&Code::Duplicate));
+    }
+
+    #[test]
+    fn a_record_added_removed_or_changed_is_told_by_name() {
+        let a = with_record("lab/sweep.csv", 'd');
+        let b = with_record("lab/sweep.csv", 'e');
+        assert_eq!(a.compare(&b), vec!["record changed: lab/sweep.csv"]);
+        assert_eq!(sample().compare(&a), vec!["record added: lab/sweep.csv"]);
+        assert_eq!(a.compare(&sample()), vec!["record removed: lab/sweep.csv"]);
+    }
+
+    #[test]
+    fn records_that_are_not_a_list_of_name_and_hash_are_refused() {
+        let base = sample().to_json().unwrap();
+        for records in [
+            "\"records\": 1",
+            "\"records\": [1]",
+            "\"records\": [{\"name\": \"a.csv\"}]",
+            "\"records\": [{\"name\": \"a.csv\", \"record_sha256\": \"x\", \"extra\": 1}]",
+        ] {
+            let text = base.replacen('{', &format!("{{{records},"), 1);
+            assert!(
+                Passport::from_json(&text, &Config::default()).is_err(),
+                "{records}"
+            );
+        }
     }
 }
