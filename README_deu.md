@@ -55,7 +55,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Tests | 🟡 | Die 99 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen, darunter ein simulierter Projektordner mit festen Zufallsfehlern (eine Datei fehlt, ist verändert, gekürzt, verlängert oder durch einen Ordner ersetzt) und seine Reparatur. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
 | Geplante Funktion | 🟠 | Geschrieben: die Abschnitte des Passes, die Prüfungen, der kanonische Hash, der Vergleich mit den Dateien eines Ordners und zwischen zwei Pässen. Nicht geschrieben: der Generator aus einem Projekt, der Neuaufbau der Fertigungsdateien und eine Signatur mit öffentlichem Schlüssel. |
-| Anforderungen | 🟠 | Die 6 Anforderungen sind im Prototyp; das optionale Siegel (PPAS-005) ist ein Hash mit gemeinsamem Geheimnis, keine Signatur mit öffentlichem Schlüssel, und lief nur mit Daten, die die Tests erzeugen. Keine ist validiert. |
+| Anforderungen | 🟠 | Von den 23 Anforderungen sind 17 umgesetzt und 6 im Prototyp; keine ist validiert, und alles lief bisher nur mit von den Tests erzeugten Daten. |
 
 ## 🎯 Überblick
 

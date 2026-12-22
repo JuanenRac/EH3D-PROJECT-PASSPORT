@@ -55,7 +55,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Testes | 🟡 | Os 99 testes do código Rust e os 68 da base passam num computador. Usam apenas dados feitos pelos próprios testes, incluindo uma pasta de projeto simulada com avarias de semente fixa (um ficheiro em falta, alterado, cortado, aumentado ou substituído por uma pasta) e a sua reparação. |
 | Hardware real | 🟠 | Não foi executado em nenhuma máquina nem placa: nada aqui foi experimentado em hardware. |
 | Função planeada | 🟠 | Escrito: as secções do passaporte, as verificações, o hash canónico, a comparação com os ficheiros de uma pasta e entre dois passaportes. Por escrever: o gerador a partir de um projeto, a reconstrução dos ficheiros de fabrico e uma assinatura com chave pública. |
-| Requisitos | 🟠 | Os 6 requisitos estão em protótipo; o selo opcional (PPAS-005) é um hash com chave e segredo partilhado, não uma assinatura com chave pública, e só correu com dados feitos pelos testes. Nenhum está validado. |
+| Requisitos | 🟠 | Dos 23 requisitos, 17 estão implementados e 6 em protótipo; nenhum está validado e tudo só correu com dados feitos pelos testes. |
 
 ## 🎯 Visão geral
 
