@@ -55,7 +55,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Tests | 🟡 | Les 99 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des données faites par les tests eux-mêmes, dont un dossier de projet simulé avec des pannes à graine fixe (un fichier absent, modifié, tronqué, allongé ou remplacé par un dossier) et sa réparation. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
 | Fonction prévue | 🟠 | Écrit : les sections du passeport, les contrôles, le hash canonique, la comparaison avec les fichiers d'un dossier et entre deux passeports. Non écrit : le générateur depuis un projet, la reconstruction des fichiers de fabrication et une signature à clé publique. |
-| Exigences | 🟠 | Les 6 exigences sont au stade de prototype ; le sceau facultatif (PPAS-005) est un hachage à clé avec un secret partagé, pas une signature à clé publique, et n'a tourné que sur des données faites par les tests. Aucune n'est validée. |
+| Exigences | 🟠 | Sur les 23 exigences, 17 sont mises en œuvre et 6 sont au stade de prototype ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
 
 ## 🎯 Présentation
 
