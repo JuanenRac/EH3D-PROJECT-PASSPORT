@@ -8,6 +8,8 @@
 
 use crate::config::Config;
 use crate::error::PassportError;
+use crate::suite::SuiteProject;
+use crate::texts::{self, fill, Lang, Text};
 use crate::Code;
 use eh3d_safepath::is_safe_path;
 use serde::{Deserialize, Serialize};
@@ -62,7 +64,7 @@ pub struct RecordRef {
     pub record_sha256: String,
 }
 
-/// The passport. Every section is required except `records`, which an older passport does not have: an empty section is written as empty, and an empty `records` is not written at all.
+/// The passport. Every section is required except `records` and `suite_project`, which an older passport does not have: an empty section is written as empty, and an empty `records` or no project file is not written at all.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Passport {
@@ -82,6 +84,9 @@ pub struct Passport {
     /// The records of laboratory tests the passport cites, by their SHA-256. Not written when empty, so a passport without records keeps its bytes and its hash.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub records: Vec<RecordRef>,
+    /// The project file of the suite (`.eh3d`) the passport cites, with the content hash of each branch. Not written when there is none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub suite_project: Option<SuiteProject>,
     /// The known limitations.
     pub limitations: Vec<String>,
     /// The decisions still pending.
@@ -97,6 +102,35 @@ pub struct Finding {
     pub subject: String,
     /// What is wrong, in English.
     pub message: String,
+    /// The same sentence as a text of the table of the eight languages.
+    text: &'static Text,
+    /// What goes in the places of the text.
+    values: Vec<String>,
+}
+
+impl Finding {
+    pub(crate) fn new(
+        code: Code,
+        subject: &str,
+        text: &'static Text,
+        values: Vec<String>,
+    ) -> Finding {
+        let mut finding = Finding {
+            code,
+            subject: subject.to_string(),
+            message: String::new(),
+            text,
+            values,
+        };
+        finding.message = finding.message_in(Lang::En);
+        finding
+    }
+
+    /// What is wrong, in a language. What the reader of a project says about a cause stays in its own words.
+    pub fn message_in(&self, lang: Lang) -> String {
+        let values: Vec<&str> = self.values.iter().map(String::as_str).collect();
+        fill(lang.pick(self.text), &values)
+    }
 }
 
 /// Whether the text is 64 lower-case hexadecimal digits.
@@ -221,6 +255,10 @@ impl Passport {
             passport.outputs.len(),
             passport.checks.len(),
             passport.records.len(),
+            passport
+                .suite_project
+                .as_ref()
+                .map_or(0, |s| s.branches.len()),
             passport.limitations.len(),
             passport.pending.len(),
         ]
@@ -249,6 +287,17 @@ impl Passport {
         });
         p.records
             .sort_by(|a, b| (&a.name, &a.record_sha256).cmp(&(&b.name, &b.record_sha256)));
+        if let Some(suite) = &mut p.suite_project {
+            suite.branches.sort_by(|a, b| {
+                (&a.id, &a.app, &a.app_version, &a.format, &a.content_hash).cmp(&(
+                    &b.id,
+                    &b.app,
+                    &b.app_version,
+                    &b.format,
+                    &b.content_hash,
+                ))
+            });
+        }
         p.limitations.sort();
         p.pending.sort();
         p
@@ -269,49 +318,35 @@ impl Passport {
     /// What is wrong in the passport itself.
     pub fn check(&self, config: &Config) -> Vec<Finding> {
         let mut out = Vec::new();
-        let f = |code, subject: &str, message: &str| Finding {
-            code,
-            subject: subject.to_string(),
-            message: message.to_string(),
-        };
+        let f =
+            |code, subject: &str, text: &'static Text| Finding::new(code, subject, text, vec![]);
         let mut names: BTreeMap<&str, usize> = BTreeMap::new();
         for t in &self.tools {
             *names.entry(t.name.as_str()).or_insert(0) += 1;
             if config.require_tool_versions && t.version.trim().is_empty() {
-                out.push(f(
-                    Code::MissingToolVersion,
-                    &t.name,
-                    "the tool has no version",
-                ));
+                out.push(f(Code::MissingToolVersion, &t.name, &texts::F_NO_VERSION));
             }
         }
         for (name, count) in names {
             if count > 1 {
-                out.push(f(
-                    Code::Duplicate,
-                    name,
-                    "the tool is listed more than once",
-                ));
+                out.push(f(Code::Duplicate, name, &texts::F_TOOL_TWICE));
             }
         }
         for (section, files) in [("input", &self.inputs), ("output", &self.outputs)] {
             let mut seen = BTreeMap::new();
             for file in files {
                 if !is_safe_path(&file.path) {
-                    out.push(f(Code::UnsafePath, &file.path, "not a safe relative path"));
+                    out.push(f(Code::UnsafePath, &file.path, &texts::F_UNSAFE));
                 }
                 if !is_sha256(&file.sha256) {
-                    out.push(f(
-                        Code::BadHash,
-                        &file.path,
-                        "not 64 lower-case hexadecimal digits",
-                    ));
+                    out.push(f(Code::BadHash, &file.path, &texts::F_HASH));
                 }
                 if seen.insert(file.path.as_str(), ()).is_some() {
-                    out.push(f(
+                    out.push(Finding::new(
                         Code::Duplicate,
                         &file.path,
-                        &format!("listed more than once among the {section}s"),
+                        &texts::F_FILE_TWICE,
+                        vec![section.to_string()],
                     ));
                 }
             }
@@ -319,42 +354,36 @@ impl Passport {
         let mut check_names = BTreeMap::new();
         for c in &self.checks {
             if check_names.insert(c.name.as_str(), ()).is_some() {
-                out.push(f(
-                    Code::Duplicate,
-                    &c.name,
-                    "the check is listed more than once",
-                ));
+                out.push(f(Code::Duplicate, &c.name, &texts::F_CHECK_TWICE));
             }
             if !is_sha256(&c.report_sha256) {
-                out.push(f(
-                    Code::BadHash,
-                    &c.name,
-                    "the hash of the report is not 64 lower-case hexadecimal digits",
-                ));
+                out.push(f(Code::BadHash, &c.name, &texts::F_REPORT_HASH));
             }
         }
         let mut record_names = BTreeMap::new();
         for r in &self.records {
             if !is_safe_path(&r.name) {
-                out.push(f(
-                    Code::UnsafePath,
-                    &r.name,
-                    "the data file of the record is not a safe relative path",
-                ));
+                out.push(f(Code::UnsafePath, &r.name, &texts::F_RECORD_PATH));
             }
             if !is_sha256(&r.record_sha256) {
-                out.push(f(
-                    Code::BadHash,
-                    &r.name,
-                    "the hash of the record is not 64 lower-case hexadecimal digits",
-                ));
+                out.push(f(Code::BadHash, &r.name, &texts::F_RECORD_HASH));
             }
             if record_names.insert(r.name.as_str(), ()).is_some() {
-                out.push(f(
-                    Code::Duplicate,
-                    &r.name,
-                    "the record is listed more than once",
-                ));
+                out.push(f(Code::Duplicate, &r.name, &texts::F_RECORD_TWICE));
+            }
+        }
+        if let Some(suite) = &self.suite_project {
+            if !is_safe_path(&suite.file) {
+                out.push(f(Code::UnsafePath, &suite.file, &texts::F_UNSAFE));
+            }
+            let mut ids = BTreeMap::new();
+            for branch in &suite.branches {
+                if ids.insert(branch.id.as_str(), ()).is_some() {
+                    out.push(f(Code::Duplicate, &branch.id, &texts::F_BRANCH_TWICE));
+                }
+                if !is_sha256(&branch.content_hash) {
+                    out.push(f(Code::BadHash, &branch.id, &texts::F_BRANCH_HASH));
+                }
             }
         }
         out.sort_by(|a, b| (a.code, &a.subject).cmp(&(b.code, &b.subject)));
@@ -363,26 +392,28 @@ impl Passport {
 
     /// Compare the files of a folder with the passport: a file that is missing or whose content is no longer what was recorded. The folder is only read.
     pub fn verify(&self, base: &Path, config: &Config) -> Result<Vec<Finding>, PassportError> {
-        if self.inputs.is_empty() && self.outputs.is_empty() {
+        if self.inputs.is_empty() && self.outputs.is_empty() && self.suite_project.is_none() {
             return Err(PassportError::NothingToVerify);
         }
         let mut out = Vec::new();
         for file in self.inputs.iter().chain(&self.outputs) {
             if !is_safe_path(&file.path) {
-                out.push(Finding {
-                    code: Code::UnsafePath,
-                    subject: file.path.clone(),
-                    message: "not a safe relative path, so it was not read".into(),
-                });
+                out.push(Finding::new(
+                    Code::UnsafePath,
+                    &file.path,
+                    &texts::F_NOT_READ,
+                    vec![],
+                ));
                 continue;
             }
             let path = base.join(&file.path);
             if !path.is_file() {
-                out.push(Finding {
-                    code: Code::MissingFile,
-                    subject: file.path.clone(),
-                    message: "the file is not in the folder".into(),
-                });
+                out.push(Finding::new(
+                    Code::MissingFile,
+                    &file.path,
+                    &texts::F_MISSING,
+                    vec![],
+                ));
                 continue;
             }
             if let Some(link) = linked_folder(base, &file.path).filter(|_| config.reject_symlinks) {
@@ -390,21 +421,34 @@ impl Passport {
             }
             let actual = hash_file(&path, config)?;
             if actual != file.sha256 {
-                out.push(Finding {
-                    code: Code::FileMismatch,
-                    subject: file.path.clone(),
-                    message: "the content is no longer what the passport recorded".into(),
-                });
+                out.push(Finding::new(
+                    Code::FileMismatch,
+                    &file.path,
+                    &texts::F_MISMATCH,
+                    vec![],
+                ));
             }
+        }
+        if let Some(suite) = &self.suite_project {
+            crate::suite::verify(suite, base, config, &mut out)?;
         }
         out.sort_by(|a, b| (a.code, &a.subject).cmp(&(b.code, &b.subject)));
         Ok(out)
     }
 
-    /// What differs between two passports, one line each, in a fixed order.
+    /// What differs between two passports, one line each, in a fixed order (in English).
     pub fn compare(&self, other: &Passport) -> Vec<String> {
+        self.compare_in(other, Lang::En)
+    }
+
+    /// [`Passport::compare`] in a language. Names, paths and hashes are data and are not translated.
+    pub fn compare_in(&self, other: &Passport, lang: Lang) -> Vec<String> {
         let (a, b) = (self.canonical(), other.canonical());
         let mut out = Vec::new();
+        let say = |how: &'static Text, section: &'static Text, what: &str| {
+            fill(lang.pick(how), &[lang.pick(section), what])
+        };
+        let one = |how: &'static Text, what: &str| fill(lang.pick(how), &[what]);
         let tools = |p: &Passport| -> BTreeMap<String, String> {
             p.tools
                 .iter()
@@ -414,17 +458,21 @@ impl Passport {
         let (ta, tb) = (tools(&a), tools(&b));
         for (name, va) in &ta {
             match tb.get(name) {
-                None => out.push(format!("tool removed: {name}")),
-                Some(vb) if vb != va => out.push(format!("tool changed: {name} {va} -> {vb}")),
+                None => out.push(say(&texts::C_REMOVED, &texts::W_TOOL, name)),
+                Some(vb) if vb != va => out.push(say(
+                    &texts::C_CHANGED,
+                    &texts::W_TOOL,
+                    &format!("{name} {va} -> {vb}"),
+                )),
                 _ => {}
             }
         }
         for name in tb.keys().filter(|n| !ta.contains_key(*n)) {
-            out.push(format!("tool added: {name}"));
+            out.push(say(&texts::C_ADDED, &texts::W_TOOL, name));
         }
         for (section, fa, fb) in [
-            ("input", &a.inputs, &b.inputs),
-            ("output", &a.outputs, &b.outputs),
+            (&texts::W_INPUT, &a.inputs, &b.inputs),
+            (&texts::W_OUTPUT, &a.outputs, &b.outputs),
         ] {
             let ma: BTreeMap<&str, &str> = fa
                 .iter()
@@ -434,16 +482,7 @@ impl Passport {
                 .iter()
                 .map(|f| (f.path.as_str(), f.sha256.as_str()))
                 .collect();
-            for (path, ha) in &ma {
-                match mb.get(path) {
-                    None => out.push(format!("{section} removed: {path}")),
-                    Some(hb) if hb != ha => out.push(format!("{section} changed: {path}")),
-                    _ => {}
-                }
-            }
-            for path in mb.keys().filter(|p| !ma.contains_key(*p)) {
-                out.push(format!("{section} added: {path}"));
-            }
+            diff_maps(&ma, &mb, section, &say, &mut out);
         }
         let checks = |p: &Passport| -> BTreeMap<String, (String, String)> {
             p.checks
@@ -454,18 +493,22 @@ impl Passport {
         let (ca, cb) = (checks(&a), checks(&b));
         for (name, (verdict_a, report_a)) in &ca {
             match cb.get(name) {
-                None => out.push(format!("check removed: {name}")),
+                None => out.push(say(&texts::C_REMOVED, &texts::W_CHECK, name)),
                 Some((verdict_b, report_b)) => {
                     if verdict_b != verdict_a {
-                        out.push(format!("check changed: {name} {verdict_a} -> {verdict_b}"));
+                        out.push(say(
+                            &texts::C_CHANGED,
+                            &texts::W_CHECK,
+                            &format!("{name} {verdict_a} -> {verdict_b}"),
+                        ));
                     } else if report_b != report_a {
-                        out.push(format!("check report changed: {name}"));
+                        out.push(one(&texts::C_REPORT, name));
                     }
                 }
             }
         }
         for name in cb.keys().filter(|n| !ca.contains_key(*n)) {
-            out.push(format!("check added: {name}"));
+            out.push(say(&texts::C_ADDED, &texts::W_CHECK, name));
         }
         let records = |p: &Passport| -> BTreeMap<String, String> {
             p.records
@@ -474,38 +517,82 @@ impl Passport {
                 .collect()
         };
         let (ra, rb) = (records(&a), records(&b));
-        for (name, ha) in &ra {
-            match rb.get(name) {
-                None => out.push(format!("record removed: {name}")),
-                Some(hb) if hb != ha => out.push(format!("record changed: {name}")),
-                _ => {}
+        diff_maps(
+            &ra.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect(),
+            &rb.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect(),
+            &texts::W_RECORD,
+            &say,
+            &mut out,
+        );
+        match (&a.suite_project, &b.suite_project) {
+            (Some(x), None) => out.push(say(&texts::C_REMOVED, &texts::W_PROJECT_FILE, &x.file)),
+            (None, Some(y)) => out.push(say(&texts::C_ADDED, &texts::W_PROJECT_FILE, &y.file)),
+            (Some(x), Some(y)) => {
+                if x.file != y.file || x.id != y.id {
+                    out.push(say(&texts::C_CHANGED, &texts::W_PROJECT_FILE, &y.file));
+                }
+                let hashes = |s: &SuiteProject| -> Vec<(String, String)> {
+                    s.branches
+                        .iter()
+                        .map(|b| (b.id.clone(), b.content_hash.clone()))
+                        .collect()
+                };
+                let (ha, hb) = (hashes(x), hashes(y));
+                diff_maps(
+                    &ha.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect(),
+                    &hb.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect(),
+                    &texts::W_BRANCH,
+                    &say,
+                    &mut out,
+                );
             }
-        }
-        for name in rb.keys().filter(|n| !ra.contains_key(*n)) {
-            out.push(format!("record added: {name}"));
+            (None, None) => {}
         }
         for (section, la, lb) in [
-            ("limitation", &a.limitations, &b.limitations),
-            ("pending", &a.pending, &b.pending),
+            (&texts::W_LIMITATION, &a.limitations, &b.limitations),
+            (&texts::W_PENDING, &a.pending, &b.pending),
         ] {
             for text in la.iter().filter(|t| !lb.contains(t)) {
-                out.push(format!("{section} removed: {text}"));
+                out.push(say(&texts::C_REMOVED, section, text));
             }
             for text in lb.iter().filter(|t| !la.contains(t)) {
-                out.push(format!("{section} added: {text}"));
+                out.push(say(&texts::C_ADDED, section, text));
             }
         }
         if a.project != b.project {
-            out.push(format!("project changed: {} -> {}", a.project, b.project));
+            out.push(fill(
+                lang.pick(&texts::C_PROJECT),
+                &[&a.project, &b.project],
+            ));
         }
         if a.created != b.created {
-            out.push(String::from("created changed"));
+            out.push(lang.pick(&texts::C_CREATED).to_string());
         }
         // a safety net: two passports with different content never compare as equal
         if out.is_empty() && a.hash() != b.hash() {
-            out.push(String::from("other content changed"));
+            out.push(lang.pick(&texts::C_OTHER).to_string());
         }
         out
+    }
+}
+
+/// The lines of two sets of names with a hash: what is gone or differs, in the order of the names, then what is new.
+fn diff_maps(
+    before: &BTreeMap<&str, &str>,
+    after: &BTreeMap<&str, &str>,
+    section: &'static Text,
+    say: &dyn Fn(&'static Text, &'static Text, &str) -> String,
+    out: &mut Vec<String>,
+) {
+    for (name, hash) in before {
+        match after.get(name) {
+            None => out.push(say(&texts::C_REMOVED, section, name)),
+            Some(found) if found != hash => out.push(say(&texts::C_CHANGED, section, name)),
+            _ => {}
+        }
+    }
+    for name in after.keys().filter(|n| !before.contains_key(*n)) {
+        out.push(say(&texts::C_ADDED, section, name));
     }
 }
 
@@ -561,6 +648,7 @@ mod tests {
                 report_sha256: sha('c'),
             }],
             records: vec![],
+            suite_project: None,
             limitations: vec!["never built on a machine".into()],
             pending: vec![],
         }

@@ -9,7 +9,8 @@
 //! A passport lists, in sections that are always written (an empty section is written as empty, never left out), the tools and their versions, the input files
 //! of the design, the output files (manufacturing files and packages) with their SHA-256, the results of the checks, the known limitations and the pending
 //! decisions; a passport may also cite the records of laboratory tests in an optional section, `records`, that is not written when it is empty. It reads no clock: a date is text the person supplies. It is canonical, so the same content gives the same hash, and `verify` reads the files
-//! of a folder (never writing to them) and says which ones are missing or are no longer what the passport recorded.
+//! of a folder (never writing to them) and says which ones are missing or are no longer what the passport recorded. A passport may also cite the project file of the suite (`.eh3d`) with the
+//! content hash of each branch (see [`suite`]).
 //!
 //! The optional signature of a passport is not written yet.
 #![forbid(unsafe_code)]
@@ -20,9 +21,12 @@ pub mod config;
 pub mod error;
 pub mod passport;
 pub mod seal;
+pub mod suite;
+pub mod texts;
 
 pub use error::PassportError;
 pub use passport::{FileRef, Passport, RecordRef};
+pub use suite::{BranchRef, SuiteProject};
 
 /// The stable code of a finding. Codes are never reused.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -39,6 +43,18 @@ pub enum Code {
     FileMismatch,
     /// A file the passport names that is not in the folder.
     MissingFile,
+    /// The project file of the suite cannot be read.
+    ProjectUnreadable,
+    /// A branch of the project is no longer what the passport recorded.
+    BranchChanged,
+    /// A branch the passport records is not in the project.
+    BranchMissing,
+    /// The project has a branch the passport does not record.
+    BranchNotRecorded,
+    /// The file holds another project than the one recorded.
+    ProjectIdentity,
+    /// The reader of the project finds something wrong (the text gives its `EH3D-PKG` code).
+    ProjectFinding,
 }
 
 impl Code {
@@ -51,6 +67,12 @@ impl Code {
             Code::MissingToolVersion => "PHOENIX-PASS-004",
             Code::FileMismatch => "PHOENIX-PASS-005",
             Code::MissingFile => "PHOENIX-PASS-006",
+            Code::ProjectUnreadable => "PHOENIX-PASS-007",
+            Code::BranchChanged => "PHOENIX-PASS-008",
+            Code::BranchMissing => "PHOENIX-PASS-009",
+            Code::BranchNotRecorded => "PHOENIX-PASS-010",
+            Code::ProjectIdentity => "PHOENIX-PASS-011",
+            Code::ProjectFinding => "PHOENIX-PASS-012",
         }
     }
 }
@@ -180,6 +202,7 @@ pub mod sim {
                     .collect(),
                 checks: vec![],
                 records: vec![],
+                suite_project: None,
                 limitations: vec![],
                 pending: vec![],
             }

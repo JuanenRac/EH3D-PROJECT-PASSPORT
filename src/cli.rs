@@ -12,32 +12,25 @@ use crate::config::Config;
 use crate::error::PassportError;
 use crate::passport::{hash_files, Finding, Passport};
 use crate::seal::Status;
+use crate::texts::{self, fill, Lang};
+use eh3d_cli_kit::args::{refuse_unknown, take_value, Usage};
 use eh3d_cli_kit::out::CheckedOut;
 use eh3d_cli_kit::text::one_line;
 use std::io::Write;
 use std::path::Path;
 
-const USAGE: &str = "\
-eh3d-project-passport [--config FILE] <command>
-
-  check <passport.json>                    list what is wrong in the passport: bad hashes, unsafe paths, duplicates, tools without a version
-  verify <passport.json> <folder>          compare the files of the folder with the passport (the folder is only read)
-  hash <passport.json>                     print the SHA-256 of the canonical passport
-  compare <a.json> <b.json>                print what differs between two passports
-  seal <passport.json> <key-file>          print the optional seal of the passport (an HMAC-SHA256 of its hash made with the key of the file; the key is never printed)
-  verify-seal <passport.json> <seal.json> <key-file>
-                                           say whether the passport is the one that was sealed with that key (exit 1 when it is not)
-  hashfiles <folder> <path>...            print the references (path and SHA-256) of files of the folder, for writing a passport
-
-Exit codes: 0 nothing found or equal, 1 findings or different, 2 unusable input.
-";
-
-fn print_findings(findings: &[Finding], out: &mut dyn Write) {
+fn print_findings(lang: Lang, findings: &[Finding], out: &mut dyn Write) {
     for f in findings {
-        let line = format!("{} [{}]: {}", f.code.as_str(), f.subject, f.message);
+        let line = format!(
+            "{} [{}]: {}",
+            f.code.as_str(),
+            f.subject,
+            f.message_in(lang)
+        );
         let _ = writeln!(out, "{}", one_line(&line));
     }
-    let _ = writeln!(out, "# {} findings", findings.len());
+    let count = findings.len().to_string();
+    let _ = writeln!(out, "{}", fill(lang.pick(&texts::SUMMARY), &[&count]));
 }
 
 /// Reads an input file by the rule of the suite (`eh3d-cli-kit`): only a regular file, never more than the limit, UTF-8.
@@ -64,55 +57,102 @@ fn read_text(path: &Path, limit: u64) -> Result<String, PassportError> {
     })
 }
 
-/// Run the command line with the given arguments (without the program name). Returns the exit code.
+/// Run the command line with the given arguments (without the program name), in English unless `--lang` says another language. Returns the exit code.
 pub fn run(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    run_in(Lang::En, args, out, err)
+}
+
+/// [`run`] in the language `lang` unless `--lang` says another one.
+pub fn run_in(lang: Lang, args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    let mut args = args.to_vec();
+    let lang = match take_value(&mut args, "--lang") {
+        Ok(None) => lang,
+        Ok(Some(code)) => match Lang::from_code(&code) {
+            Some(lang) => lang,
+            None => return usage(lang, err),
+        },
+        Err(wrong) => {
+            say_error(lang, &wrong.message(lang), err);
+            return 2;
+        }
+    };
     let mut checked = CheckedOut::new(out);
-    let code = run_unchecked(args, &mut checked, err);
+    let code = run_unchecked(lang, args, &mut checked, err);
     match checked.finish() {
         Ok(()) => code,
         Err(error) => {
-            let _ = writeln!(err, "error: the result could not be written: {error}");
+            let message = fill(lang.pick(&texts::NOT_WRITTEN), &[&error.to_string()]);
+            say_error(lang, &message, err);
             2
         }
     }
 }
 
+fn say_error(lang: Lang, message: &str, err: &mut dyn Write) {
+    let line = fill(lang.pick(&texts::ERROR), &[message]);
+    let _ = writeln!(err, "{}", one_line(&line));
+}
+
+fn usage(lang: Lang, err: &mut dyn Write) -> i32 {
+    let _ = err.write_all(lang.pick(&texts::USAGE).as_bytes());
+    2
+}
+
 /// The command line itself; what it prints goes through [`CheckedOut`].
-fn run_unchecked(args: &[String], out: &mut dyn Write, err: &mut dyn Write) -> i32 {
-    match dispatch(args, out) {
+fn run_unchecked(lang: Lang, args: Vec<String>, out: &mut dyn Write, err: &mut dyn Write) -> i32 {
+    match dispatch(lang, args, out) {
         Ok(code) => code,
-        Err(None) => {
-            let _ = err.write_all(USAGE.as_bytes());
+        Err(Stop::Usage) => usage(lang, err),
+        Err(Stop::Wrong(wrong)) => {
+            say_error(lang, &wrong.message(lang), err);
             2
         }
-        Err(Some(error)) => {
-            let _ = writeln!(err, "error: {}", one_line(&error.to_string()));
+        Err(Stop::Failed(error)) => {
+            say_error(lang, &error.message(lang), err);
             2
         }
+    }
+}
+
+/// Why a command stops without a result.
+enum Stop {
+    Usage,
+    Wrong(Usage),
+    Failed(PassportError),
+}
+
+impl From<PassportError> for Stop {
+    fn from(error: PassportError) -> Stop {
+        Stop::Failed(error)
+    }
+}
+
+impl From<Usage> for Stop {
+    fn from(wrong: Usage) -> Stop {
+        Stop::Wrong(wrong)
     }
 }
 
 /// The key of a key file: read within the bounds of the settings, and never printed.
-fn read_key(path: &str, config: &Config) -> Result<Vec<u8>, Option<PassportError>> {
+fn read_key(path: &str, config: &Config) -> Result<Vec<u8>, PassportError> {
     let bound = (config.max_key_bytes as u64).saturating_add(2);
-    let text = read_text(Path::new(path), bound).map_err(Some)?;
-    crate::seal::key_from_text(text.as_bytes(), config).map_err(Some)
+    let text = read_text(Path::new(path), bound)?;
+    crate::seal::key_from_text(text.as_bytes(), config)
 }
 
-fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<PassportError>> {
-    let mut args = args.to_vec();
+fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i32, Stop> {
     let mut config = Config::default();
-    if args.first().map(String::as_str) == Some("--config") {
-        if args.len() < 3 {
-            return Err(None);
-        }
-        config = Config::parse(&read_text(Path::new(&args[1]), 1024 * 1024).map_err(Some)?)
-            .map_err(Some)?;
-        args.drain(..2);
+    if let Some(path) = take_value(&mut args, "--config")? {
+        config = Config::parse(&read_text(Path::new(&path), 1024 * 1024)?)?;
     }
-    let load = |path: &String| -> Result<Passport, Option<PassportError>> {
-        let text = read_text(Path::new(path), config.max_file_bytes).map_err(Some)?;
-        Passport::from_json(&text, &config).map_err(Some)
+    let created = take_value(&mut args, "--created")?;
+    refuse_unknown(&args)?;
+    if created.is_some() && args.first().map(String::as_str) != Some("from-project") {
+        return Err(Stop::Usage);
+    }
+    let load = |path: &str| -> Result<Passport, PassportError> {
+        let text = read_text(Path::new(path), config.max_file_bytes)?;
+        Passport::from_json(&text, &config)
     };
     match args
         .iter()
@@ -120,71 +160,62 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<Passport
         .collect::<Vec<_>>()
         .as_slice()
     {
-        ["check", _] => {
-            let findings = load(&args[1])?.check(&config);
-            print_findings(&findings, out);
+        ["check", file] => {
+            let findings = load(file)?.check(&config);
+            print_findings(lang, &findings, out);
             Ok(if findings.is_empty() { 0 } else { 1 })
         }
-        ["verify", _, folder] => {
-            let findings = load(&args[1])?
-                .verify(Path::new(folder), &config)
-                .map_err(Some)?;
-            print_findings(&findings, out);
+        ["verify", file, folder] => {
+            let findings = load(file)?.verify(Path::new(folder), &config)?;
+            print_findings(lang, &findings, out);
             Ok(if findings.is_empty() { 0 } else { 1 })
         }
-        ["hash", _] => {
-            let _ = writeln!(out, "{}", load(&args[1])?.hash());
+        ["from-project", folder, project] => {
+            let passport =
+                crate::suite::from_project(Path::new(folder), project, created.clone(), &config)?;
+            let _ = writeln!(out, "{}", passport.to_json()?);
             Ok(0)
         }
-        ["compare", _, _] => {
-            let lines = load(&args[1])?.compare(&load(&args[2])?);
+        ["hash", file] => {
+            let _ = writeln!(out, "{}", load(file)?.hash());
+            Ok(0)
+        }
+        ["compare", a, b] => {
+            let lines = load(a)?.compare_in(&load(b)?, lang);
             for line in &lines {
                 let _ = writeln!(out, "{}", one_line(line));
             }
             Ok(if lines.is_empty() { 0 } else { 1 })
         }
-        ["seal", _, key_file] => {
-            let passport = load(&args[1])?;
+        ["seal", file, key_file] => {
+            let passport = load(file)?;
             let key = read_key(key_file, &config)?;
             let sealed = crate::seal::seal(&passport, &key);
-            let _ = writeln!(out, "{}", sealed.to_json().map_err(Some)?);
+            let _ = writeln!(out, "{}", sealed.to_json()?);
             Ok(0)
         }
-        ["verify-seal", _, seal_file, key_file] => {
-            let passport = load(&args[1])?;
-            let text = read_text(Path::new(seal_file), config.max_file_bytes).map_err(Some)?;
-            let sealed = crate::seal::Seal::from_json(&text, &config).map_err(Some)?;
+        ["verify-seal", file, seal_file, key_file] => {
+            let passport = load(file)?;
+            let text = read_text(Path::new(seal_file), config.max_file_bytes)?;
+            let sealed = crate::seal::Seal::from_json(&text, &config)?;
             let key = read_key(key_file, &config)?;
-            match sealed.verify(&passport, &key) {
-                Status::Valid => {
-                    let _ = writeln!(out, "valid: the passport is the one that was sealed");
-                    Ok(0)
-                }
-                Status::Modified => {
-                    let _ = writeln!(
-                        out,
-                        "not valid: the seal covers another passport (it was changed after it was sealed)"
-                    );
-                    Ok(1)
-                }
-                Status::WrongKeyOrForged => {
-                    let _ = writeln!(
-                        out,
-                        "not valid: the keyed hash does not match (another key, or a forged seal)"
-                    );
-                    Ok(1)
-                }
-            }
+            let (text, code) = match sealed.verify(&passport, &key) {
+                Status::Valid => (&texts::SEAL_VALID, 0),
+                Status::Modified => (&texts::SEAL_MODIFIED, 1),
+                Status::WrongKeyOrForged => (&texts::SEAL_WRONG, 1),
+            };
+            let _ = writeln!(out, "{}", lang.pick(text));
+            Ok(code)
         }
         ["hashfiles", folder, paths @ ..] if !paths.is_empty() => {
             let paths: Vec<String> = paths.iter().map(|p| p.to_string()).collect();
-            let refs = hash_files(Path::new(folder), &paths, &config).map_err(Some)?;
+            let refs = hash_files(Path::new(folder), &paths, &config)?;
             let text = serde_json::to_string_pretty(&refs)
-                .map_err(|e| Some(PassportError::BadJson(e.to_string())))?;
+                .map_err(|e| PassportError::BadJson(e.to_string()))?;
             let _ = writeln!(out, "{text}");
             Ok(0)
         }
-        _ => Err(None),
+        _ => Err(Stop::Usage),
     }
 }
 

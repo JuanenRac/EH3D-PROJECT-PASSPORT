@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-167-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-175-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Honesty check - what actually runs today:** a Rust library and a command line that read a passport (a JSON file whose sections are always written, even when empty), find bad hashes, unsafe paths, duplicates and tools without a version, print the SHA-256 of its canonical content, compare it with the files of a folder (which is only read) to find the ones that are missing or changed, compare two passports and print the references of files for writing one. All of it has run only on data made by its own tests. What does not exist: the generator that builds a passport from a project and its history, the signature and the rebuilding of the manufacturing files.
+**Honesty check - what actually runs today:** a Rust library and a command line that read a passport (a JSON file whose sections are always written, even when empty), find bad hashes, unsafe paths, duplicates and tools without a version, print the SHA-256 of its canonical content, compare it with the files of a folder (which is only read) to find the ones that are missing or changed, compare two passports and print the references of files for writing one. All of it has run only on data made by its own tests. It also makes the passport of a `.eh3d` project of the suite (`from-project`: programs and versions, the content hash of each branch and what the reader of the project finds wrong) and tells which branches changed afterwards; the command line speaks eight languages. What does not exist: taking the history, the profiles, the components or the manufacturing files into the passport, the signature with a public key and the rebuilding of the manufacturing files.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.0` |
 | Maturity | Scaffolding |
-| Tests | 167 |
+| Tests | 175 |
 | Stack | Rust, Python 3.10+ |
 | On real hardware | Not run on hardware yet |
 
@@ -52,14 +52,14 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures and the 68 tests of the base run in CI and pass. |
-| Tests | 🟡 | 99 tests of the Rust code and the 68 of the base pass on a computer. They use only data made by the tests themselves, including a simulated project folder with seeded faults (a file missing, flipped, cut, grown or replaced by a folder) and its repair. |
+| Tests | 🟡 | 107 tests of the Rust code and the 68 of the base pass on a computer. They use only data made by the tests themselves, including a simulated project folder with seeded faults (a file missing, flipped, cut, grown or replaced by a folder) and its repair. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
-| Planned function | 🟠 | Written: the sections of the passport, the checks, the canonical hash, the comparison with the files of a folder and between two passports. Not written: the generator from a project, the rebuilding of the manufacturing files and a signature with a public key. |
-| Requirements | 🟠 | Of the 23 requirements, 17 are implemented and 6 are at prototype; none is validated, and everything has only run on data made by the tests. |
+| Planned function | 🟠 | Written: the sections of the passport, the checks, the canonical hash, the comparison with the files of a folder and between two passports, and the passport of a `.eh3d` project. Not written: the history, profiles and components taken from a project, the rebuilding of the manufacturing files and a signature with a public key. |
+| Requirements | 🟠 | Of the 27 requirements, 21 are implemented and 6 are at prototype; none is validated, and the project files used in the tests were written by one program from its own example. |
 
 ## 🎯 Overview
 
-* **What exists:** a library and a command line, without a window, that check a passport (`check`), compare it with a folder (`verify`), print its hash (`hash`), compare two passports (`compare`) and hash files (`hashfiles`). It also seals a passport with a key and checks the seal (`seal`, `verify-seal`): a keyed hash with a shared secret that shows the passport was not changed since it was sealed; it is optional, the key is never printed and a passport without a seal is as valid as before. **Planned:** the generator from a project, the rebuilding of the manufacturing files, the optional signature and a kind of server task.
+* **What exists:** a library and a command line, without a window, that check a passport (`check`), compare it with a folder (`verify`), print its hash (`hash`), compare two passports (`compare`) and hash files (`hashfiles`). It also seals a passport with a key and checks the seal (`seal`, `verify-seal`): a keyed hash with a shared secret that shows the passport was not changed since it was sealed; it is optional, the key is never printed and a passport without a seal is as valid as before. **Planned:** the history, profiles and components of a project in its passport, the rebuilding of the manufacturing files, the optional signature and a kind of server task.
 
 ## 🧩 Role in EH3D
 
@@ -89,6 +89,8 @@ You need Python 3.10 or newer for the checks and a Rust toolchain for the code. 
 cargo build --release
 cargo test
 cargo run -- check <passport.json>
+cargo run -- from-project <folder> <project.eh3d> > passport.json
+cargo run -- verify passport.json <folder> --lang en
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
 python -I tools/make_structure.py --check --readmes
@@ -97,7 +99,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-The code has 99 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
+The code has 107 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
 
 ## 🏗️ Build & Release
 
@@ -142,7 +144,7 @@ EH3D-PROJECT-PASSPORT/
 
 **Known limits today**
 
-* Early code: it has only run on data made by its own tests; it does not build a passport from a project and it does not sign.
+* Early code: it has only run on data made by its own tests and on project files PHOENIX-CAD wrote from its own example; from a project it takes the programs and the branches, not its history, and it does not sign with a public key.
 
 **Next**
 

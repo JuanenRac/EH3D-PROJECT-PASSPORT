@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-167-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-175-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Ehrlichkeitscheck - was heute tatsächlich läuft:** eine Rust-Bibliothek und eine Befehlszeile, die einen Pass lesen (eine JSON-Datei, deren Abschnitte immer geschrieben werden, auch wenn sie leer sind), fehlerhafte Hashes, unsichere Pfade, Duplikate und Werkzeuge ohne Version finden, den SHA-256 seines kanonischen Inhalts ausgeben, ihn mit den Dateien eines Ordners (der nur gelesen wird) vergleichen, um fehlende oder geänderte zu finden, zwei Pässe vergleichen und die Verweise von Dateien zum Schreiben eines Passes ausgeben. Alles lief nur mit Daten, die die eigenen Tests erzeugen. Es fehlen: der Generator, der einen Pass aus einem Projekt und seiner Historie baut, die Signatur und der Neuaufbau der Fertigungsdateien.
+**Ehrlichkeitscheck - was heute tatsächlich läuft:** eine Rust-Bibliothek und eine Befehlszeile, die einen Pass lesen (eine JSON-Datei, deren Abschnitte immer geschrieben werden, auch wenn sie leer sind), fehlerhafte Hashes, unsichere Pfade, Duplikate und Werkzeuge ohne Version finden, den SHA-256 seines kanonischen Inhalts ausgeben, ihn mit den Dateien eines Ordners (der nur gelesen wird) vergleichen, um fehlende oder geänderte zu finden, zwei Pässe vergleichen und die Verweise von Dateien zum Schreiben eines Passes ausgeben. Alles lief nur mit Daten, die die eigenen Tests erzeugen. Außerdem erstellt sie den Pass eines `.eh3d`-Projekts der Suite (`from-project`: Programme und Versionen, der Inhaltshash jedes Zweigs und was der Projektleser als fehlerhaft findet) und meldet, welche Zweige sich danach geändert haben; die Befehlszeile spricht acht Sprachen. Es fehlen: die Übernahme von Historie, Profilen, Bauteilen oder Fertigungsdateien in den Pass, die Signatur mit öffentlichem Schlüssel und der Neuaufbau der Fertigungsdateien.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.0` |
 | Reifegrad | Gerüst |
-| Tests | 167 |
+| Tests | 175 |
 | Technologie-Stack | Rust, Python 3.10+ |
 | Auf echter Hardware | Noch nicht auf Hardware ausgeführt |
 
@@ -52,14 +52,14 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Prüfung der Bilder und die 68 Tests der Basis laufen in der CI und bestehen. |
-| Tests | 🟡 | Die 99 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen, darunter ein simulierter Projektordner mit festen Zufallsfehlern (eine Datei fehlt, ist verändert, gekürzt, verlängert oder durch einen Ordner ersetzt) und seine Reparatur. |
+| Tests | 🟡 | Die 107 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Daten, die die Tests selbst erzeugen, darunter ein simulierter Projektordner mit festen Zufallsfehlern (eine Datei fehlt, ist verändert, gekürzt, verlängert oder durch einen Ordner ersetzt) und seine Reparatur. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
-| Geplante Funktion | 🟠 | Geschrieben: die Abschnitte des Passes, die Prüfungen, der kanonische Hash, der Vergleich mit den Dateien eines Ordners und zwischen zwei Pässen. Nicht geschrieben: der Generator aus einem Projekt, der Neuaufbau der Fertigungsdateien und eine Signatur mit öffentlichem Schlüssel. |
-| Anforderungen | 🟠 | Von den 23 Anforderungen sind 17 umgesetzt und 6 im Prototyp; keine ist validiert, und alles lief bisher nur mit von den Tests erzeugten Daten. |
+| Geplante Funktion | 🟠 | Geschrieben: die Abschnitte des Passes, die Prüfungen, der kanonische Hash, der Vergleich mit den Dateien eines Ordners und zwischen zwei Pässen sowie der Pass eines `.eh3d`-Projekts. Nicht geschrieben: Historie, Profile und Bauteile aus einem Projekt, der Neuaufbau der Fertigungsdateien und eine Signatur mit öffentlichem Schlüssel. |
+| Anforderungen | 🟠 | Von den 27 Anforderungen sind 21 umgesetzt und 6 im Prototyp; keine ist validiert, und die Projektdateien der Tests hat ein einziges Programm aus seinem eigenen Beispiel geschrieben. |
 
 ## 🎯 Überblick
 
-* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die einen Pass prüfen (`check`), mit einem Ordner vergleichen (`verify`), seinen Hash ausgeben (`hash`), zwei Pässe vergleichen (`compare`) und Dateien hashen (`hashfiles`). Es versiegelt auch einen Pass mit einem Schlüssel und prüft das Siegel (`seal`, `verify-seal`): ein Hash mit gemeinsamem Geheimnis, der zeigt, dass der Pass seit dem Versiegeln nicht geändert wurde; es ist optional, der Schlüssel wird nie ausgegeben, und ein Pass ohne Siegel ist so gültig wie zuvor. **Geplant:** der Generator aus einem Projekt, der Neuaufbau der Fertigungsdateien, die optionale Signatur und eine Art Serveraufgabe.
+* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die einen Pass prüfen (`check`), mit einem Ordner vergleichen (`verify`), seinen Hash ausgeben (`hash`), zwei Pässe vergleichen (`compare`) und Dateien hashen (`hashfiles`). Es versiegelt auch einen Pass mit einem Schlüssel und prüft das Siegel (`seal`, `verify-seal`): ein Hash mit gemeinsamem Geheimnis, der zeigt, dass der Pass seit dem Versiegeln nicht geändert wurde; es ist optional, der Schlüssel wird nie ausgegeben, und ein Pass ohne Siegel ist so gültig wie zuvor. **Geplant:** Historie, Profile und Bauteile eines Projekts in seinem Pass, der Neuaufbau der Fertigungsdateien, die optionale Signatur und eine Art Serveraufgabe.
 
 ## 🧩 Rolle in EH3D
 
@@ -89,6 +89,8 @@ Für die Prüfungen brauchst du Python 3.10 oder neuer, für den Code eine Rust-
 cargo build --release
 cargo test
 cargo run -- check <passport.json>
+cargo run -- from-project <folder> <project.eh3d> > passport.json
+cargo run -- verify passport.json <folder> --lang en
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
 python -I tools/make_structure.py --check --readmes
@@ -97,7 +99,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Der Code hat 99 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
+Der Code hat 107 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
 
 ## 🏗️ Build und Veröffentlichung
 
@@ -142,7 +144,7 @@ EH3D-PROJECT-PASSPORT/
 
 **Bekannte Grenzen heute**
 
-* Früher Code: nur mit Daten der eigenen Tests ausgeführt; er baut keinen Pass aus einem Projekt und signiert nicht.
+* Früher Code: nur mit Daten der eigenen Tests und mit Projektdateien ausgeführt, die PHOENIX-CAD aus seinem eigenen Beispiel geschrieben hat; aus einem Projekt übernimmt er Programme und Zweige, nicht die Historie, und er signiert nicht mit öffentlichem Schlüssel.
 
 **Als Nächstes**
 

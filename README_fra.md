@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-167-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-175-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Vérification d'honnêteté - ce qui tourne aujourd'hui :** une bibliothèque Rust et une ligne de commande qui lisent un passeport (un fichier JSON dont les sections sont toujours écrites, même vides), trouvent les hashes incorrects, chemins dangereux, doublons et outils sans version, affichent le SHA-256 de son contenu canonique, le comparent aux fichiers d'un dossier (seulement lu) pour trouver ceux qui manquent ou ont changé, comparent deux passeports et affichent les références de fichiers pour en écrire un. Tout n'a tourné que sur des données faites par ses propres tests. N'existent pas : le générateur qui construit un passeport depuis un projet et son historique, la signature et la reconstruction des fichiers de fabrication.
+**Vérification d'honnêteté - ce qui tourne aujourd'hui :** une bibliothèque Rust et une ligne de commande qui lisent un passeport (un fichier JSON dont les sections sont toujours écrites, même vides), trouvent les hashes incorrects, chemins dangereux, doublons et outils sans version, affichent le SHA-256 de son contenu canonique, le comparent aux fichiers d'un dossier (seulement lu) pour trouver ceux qui manquent ou ont changé, comparent deux passeports et affichent les références de fichiers pour en écrire un. Tout n'a tourné que sur des données faites par ses propres tests. Elle établit aussi le passeport d'un projet `.eh3d` de la suite (`from-project` : programmes et versions, empreinte du contenu de chaque branche et ce que le lecteur du projet trouve d'anormal) et indique les branches modifiées ensuite ; la ligne de commande parle huit langues. N'existent pas : la reprise dans le passeport de l'historique, des profils, des composants ou des fichiers de fabrication, la signature à clé publique et la reconstruction des fichiers de fabrication.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.1.0` |
 | Maturité | Échafaudage |
-| Tests | 167 |
+| Tests | 175 |
 | Pile technique | Rust, Python 3.10+ |
 | Sur du matériel réel | Pas encore exécuté sur du matériel |
 
@@ -52,14 +52,14 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images et les 68 tests de la base tournent dans la CI et réussissent. |
-| Tests | 🟡 | Les 99 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des données faites par les tests eux-mêmes, dont un dossier de projet simulé avec des pannes à graine fixe (un fichier absent, modifié, tronqué, allongé ou remplacé par un dossier) et sa réparation. |
+| Tests | 🟡 | Les 107 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des données faites par les tests eux-mêmes, dont un dossier de projet simulé avec des pannes à graine fixe (un fichier absent, modifié, tronqué, allongé ou remplacé par un dossier) et sa réparation. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
-| Fonction prévue | 🟠 | Écrit : les sections du passeport, les contrôles, le hash canonique, la comparaison avec les fichiers d'un dossier et entre deux passeports. Non écrit : le générateur depuis un projet, la reconstruction des fichiers de fabrication et une signature à clé publique. |
-| Exigences | 🟠 | Sur les 23 exigences, 17 sont mises en œuvre et 6 sont au stade de prototype ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
+| Fonction prévue | 🟠 | Écrit : les sections du passeport, les contrôles, le hash canonique, la comparaison avec les fichiers d'un dossier et entre deux passeports, et le passeport d'un projet `.eh3d`. Non écrit : l'historique, les profils et les composants tirés d'un projet, la reconstruction des fichiers de fabrication et une signature à clé publique. |
+| Exigences | 🟠 | Sur les 27 exigences, 21 sont mises en œuvre et 6 sont au stade de prototype ; aucune n'est validée, et les fichiers de projet des tests ont été écrits par un seul programme à partir de son propre exemple. |
 
 ## 🎯 Présentation
 
-* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui contrôlent un passeport (`check`), le comparent à un dossier (`verify`), affichent son hash (`hash`), comparent deux passeports (`compare`) et calculent le hash de fichiers (`hashfiles`). Il scelle aussi un passeport avec une clé et vérifie le sceau (`seal`, `verify-seal`) : un hachage à clé avec un secret partagé qui montre que le passeport n'a pas changé depuis son scellement ; c'est facultatif, la clé n'est jamais affichée et un passeport sans sceau est aussi valable qu'avant. **Prévu :** le générateur depuis un projet, la reconstruction des fichiers de fabrication, la signature facultative et un type de tâche du serveur.
+* **Ce qui existe :** une bibliothèque et une ligne de commande, sans fenêtre, qui contrôlent un passeport (`check`), le comparent à un dossier (`verify`), affichent son hash (`hash`), comparent deux passeports (`compare`) et calculent le hash de fichiers (`hashfiles`). Il scelle aussi un passeport avec une clé et vérifie le sceau (`seal`, `verify-seal`) : un hachage à clé avec un secret partagé qui montre que le passeport n'a pas changé depuis son scellement ; c'est facultatif, la clé n'est jamais affichée et un passeport sans sceau est aussi valable qu'avant. **Prévu :** l'historique, les profils et les composants d'un projet dans son passeport, la reconstruction des fichiers de fabrication, la signature facultative et un type de tâche du serveur.
 
 ## 🧩 Rôle dans EH3D
 
@@ -89,6 +89,8 @@ Il faut Python 3.10 ou plus récent pour les contrôles et une chaîne d'outils 
 cargo build --release
 cargo test
 cargo run -- check <passport.json>
+cargo run -- from-project <folder> <project.eh3d> > passport.json
+cargo run -- verify passport.json <folder> --lang en
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
 python -I tools/make_structure.py --check --readmes
@@ -97,7 +99,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Le code a 99 tests (`cargo test`) et la base en a 68 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
+Le code a 107 tests (`cargo test`) et la base en a 68 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
 
 ## 🏗️ Compilation et publication
 
@@ -142,7 +144,7 @@ EH3D-PROJECT-PASSPORT/
 
 **Limites connues aujourd'hui**
 
-* Code initial : n'a tourné que sur des données de ses propres tests ; il ne construit pas de passeport depuis un projet et ne signe pas.
+* Code initial : n'a tourné que sur des données de ses propres tests et sur des fichiers de projet écrits par PHOENIX-CAD à partir de son propre exemple ; d'un projet il reprend les programmes et les branches, pas son historique, et il ne signe pas à clé publique.
 
 **Ensuite**
 

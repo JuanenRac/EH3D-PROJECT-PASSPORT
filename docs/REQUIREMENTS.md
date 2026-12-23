@@ -1,8 +1,8 @@
 # EH3D-PROJECT-PASSPORT: requirements
 
-This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because nothing of this program has been run on a real project or with real manufacturing files.
+This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because the only real project files it has read are the two that PHOENIX-CAD wrote from its own example for the tests, and it has read no real manufacturing files.
 
-The register has 23 requirements: 17 implemented, 6 prototype, 0 planned and 0 validated. By progress: 17 done, 6 partial, 0 pending and 0 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 27 requirements: 21 implemented, 6 prototype, 0 planned and 0 validated. By progress: 21 done, 6 partial, 0 pending and 0 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -19,7 +19,7 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 
 | ID | Requirement | State | Progress | Evidence | Test | Limits |
 |---|---|---|---|---|---|---|
-| PPAS-001 | Build a passport from a project and its history. | prototype | partial | host-test | `src/passport::a_clean_passport_has_no_findings` | The passport has fixed sections that are always written and can be checked; building one from a project and its history is not written (`hashfiles` only gives the references of files). |
+| PPAS-001 | Build a passport from a project and its history. | prototype | partial | host-test | `suite_project::the_passport_of_a_real_project_records_its_program_and_verifies_until_the_project_changes` | `from-project` takes the programs and versions, the content hash of each branch and the check of the reader from a `.eh3d` project; the history, the files of the folder, the profiles and the components are not taken. |
 | PPAS-002 | Regenerating the report of an older revision gives the same result. | prototype | partial | host-test | `src/passport::the_same_content_in_another_order_has_the_same_hash_and_bytes` | The canonical content (sections sorted) gives the same bytes and the same hash; the regeneration of a report needs the checks themselves, which are not here. |
 | PPAS-003 | The passport allows the manufacturing files to be rebuilt. | prototype | partial | host-test | `src/passport::verify_finds_the_files_that_changed_or_are_missing_and_never_writes` | `verify` finds the files of a folder that are missing or changed against the recorded hashes; it does not rebuild the files. |
 | PPAS-004 | Record the content hash of exported packages. | prototype | partial | host-test | `src/cli::hashfiles_then_check_verify_hash_and_compare` | A package is hashed like any other file (SHA-256 in 64 lower-case hexadecimal digits); the container rule itself belongs to EH3D-COMMON. |
@@ -57,3 +57,12 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | PPAS-021 | A file over the limit stops verify with an error and the default limit recovers. | implemented | done | simulator | `src/lib::a_file_over_the_limit_stops_verify_with_an_error_and_the_default_limit_recovers` | - |
 | PPAS-022 | An unsafe path in the passport is reported and never read. | implemented | done | simulator | `src/lib::an_unsafe_path_in_the_passport_is_reported_and_never_read` | - |
 | PPAS-023 | The passport cites the records of laboratory tests in a section of its own, which an older passport does not need. | implemented | done | host-test | `src/passport::a_passport_cites_the_records_of_laboratory_tests_in_a_section_of_its_own` | A record is cited by the name of its data file and the SHA-256 of the record; the section is not written when it is empty, so a passport without records keeps its bytes, its hash and its seal. Nothing here reads a record. |
+
+## The project file of the suite
+
+| ID | Requirement | State | Progress | Evidence | Test | Limits |
+|---|---|---|---|---|---|---|
+| PPAS-024 | Verifying tells which branch of the project changed, is missing or was not recorded, and whether it is another project. | implemented | done | host-test | `suite_project::a_branch_too_many_or_too_few_and_another_project_are_told` | - |
+| PPAS-025 | A project that is missing or broken is a finding, and an unsafe path is never read. | implemented | done | host-test | `suite_project::a_project_that_is_missing_or_broken_is_a_finding_and_an_unsafe_path_is_never_read` | - |
+| PPAS-026 | The passport of a project is written, read and verified from the command line. | implemented | done | host-test | `suite_project::a_passport_of_a_project_is_written_read_and_verified_from_the_command_line` | - |
+| PPAS-027 | The command line speaks the eight languages of the suite. | implemented | done | host-test | `suite_project::the_command_line_speaks_the_eight_languages` | - |

@@ -1,6 +1,6 @@
 # EH3D-PROJECT-PASSPORT: scope
 
-Status: **early code**. EH3D-PROJECT-PASSPORT is a library and a command line that check a passport, compare it with the files of a folder and compare two passports. It has been tried on data made by its own tests only. This page says what it is for, what it will not do and where it sits among the other programs of the suite.
+Status: **early code**. EH3D-PROJECT-PASSPORT is a library and a command line that make the passport of a `.eh3d` project, check a passport, compare it with the files of a folder and compare two passports. It has been tried on data made by its own tests and on project files PHOENIX-CAD wrote from its own example. This page says what it is for, what it will not do and where it sits among the other programs of the suite.
 
 ## Purpose
 
@@ -11,6 +11,8 @@ The technical passport of a project: one record that holds what is needed to rev
 * Reads a passport (a JSON file within a size limit) in which every section is required and unknown fields are refused, and checks it: bad hashes, unsafe paths, duplicated entries and missing tool versions are findings.
 * Hashes the files of a folder with SHA-256 (`hashfiles`), refusing unsafe paths, links (unless the settings say to follow them) and files over the size limit.
 * Verifies the files of a folder against the hashes of a passport: it finds the files that changed or are missing, and never writes.
+* Makes the passport of a `.eh3d` project of the suite (`from-project`): programs and versions, the content hash of each branch, the check of the reader, the encrypted branches as limitations and the branches out of date as pending; verifying then tells which branches changed. The project is never written.
+* Speaks eight languages (`--lang`, or the language of the system).
 * Compares two passports line by line in a fixed order, including the limitations, the pending decisions, the project and the date.
 * Writes the passport in a canonical form: the same content in another order has the same hash and the same bytes.
 * Runs a simulated project folder with seeded faults (a file missing, flipped, cut, grown or replaced by a folder) and its repair.
@@ -20,15 +22,15 @@ The technical passport of a project: one record that holds what is needed to rev
 * It is not a certificate and makes no claim of compliance with any standard.
 * No key of a seal or of a signature is ever stored in a repository, and a seal is never required to open a local project.
 * It does not run checks itself: it records the results of the other tools and their versions.
-* It does not build a passport from a project yet, and it does not rebuild the manufacturing files from one.
+* It does not take the history, profiles or components of a project into the passport yet, it does not open an encrypted branch and it does not rebuild the manufacturing files.
 * It does not claim that anything was proven on a real project: the evidence of every capability is `simulator` or `host-test`.
 
 ## Where it sits
 
-* **It reads:** a passport file (JSON), the files of a folder it is asked to hash or to verify, and a settings file (the rule about tool versions, whether links are followed, the size limits).
+* **It reads:** a passport file (JSON), a `.eh3d` project (never written), the files of a folder it is asked to hash or to verify, and a settings file (the rule about tool versions, whether links are followed, the size limits).
 * **It writes:** the passport or the hashes it is asked to print, to the standard output or to a file the person names; it never writes to the files it verifies.
-* **It is read by:** nothing reads it yet: the server and the clients will store and show the passport once the generator exists.
-* **It depends on:** nothing of the suite at build time; the history it records comes from EH3D-DESIGN-HISTORY and the content hash from EH3D-COMMON.
+* **It is read by:** nothing reads it yet: the server and the clients do not store or show the passport yet.
+* **It depends on:** EH3D-COMMON at build time (the project container, the command kit and the languages). The history of EH3D-DESIGN-HISTORY is not recorded yet.
 
 ## What it never decides
 

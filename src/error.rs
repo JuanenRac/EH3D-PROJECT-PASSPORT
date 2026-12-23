@@ -6,6 +6,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The typed errors of the library. Nothing panics on bad input: every refusal is one of these.
 
+use crate::texts::{self, fill, Lang, Text};
 use std::path::PathBuf;
 
 /// Everything that can go wrong while reading a passport or a configuration.
@@ -40,7 +41,9 @@ pub enum PassportError {
     #[error("the passport cannot be read: {0}")]
     BadJson(String),
     /// The passport names no file, so a verification would have nothing to compare.
-    #[error("the passport records no input and no output, so nothing was verified")]
+    #[error(
+        "the passport records no input, no output and no project file, so nothing was verified"
+    )]
     NothingToVerify,
     /// A path given to `hashfiles` is not a safe relative path inside the folder.
     #[error("unsafe path: {0}")]
@@ -66,4 +69,45 @@ pub enum PassportError {
         #[source]
         source: std::io::Error,
     },
+    /// A project file of the suite that cannot be read.
+    #[error("{path} is not a project that can be read: {why}")]
+    Project {
+        /// The path, as given by the caller.
+        path: PathBuf,
+        /// Why, with the code of the suite when the file was refused.
+        why: String,
+    },
+}
+
+impl PassportError {
+    /// What is wrong, in a language. What the system or a reader says about a cause stays in its own words.
+    pub fn message(&self, lang: Lang) -> String {
+        let say = |text: &Text, values: &[&str]| fill(lang.pick(text), values);
+        match self {
+            PassportError::ConfigSyntax { line } => {
+                say(&texts::E_CONFIG_SYNTAX, &[&line.to_string()])
+            }
+            PassportError::ConfigUnknownKey { line, key } => {
+                say(&texts::E_CONFIG_KEY, &[&line.to_string(), key])
+            }
+            PassportError::ConfigBadValue { line, key } => {
+                say(&texts::E_CONFIG_VALUE, &[&line.to_string(), key])
+            }
+            PassportError::Seal(why) => say(&texts::E_SEAL, &[why]),
+            PassportError::BadJson(why) => say(&texts::E_JSON, &[why]),
+            PassportError::NothingToVerify => say(&texts::E_NOTHING, &[]),
+            PassportError::UnsafePath(path) => say(&texts::E_UNSAFE, &[path]),
+            PassportError::Symlink { path } => {
+                say(&texts::E_SYMLINK, &[&path.display().to_string()])
+            }
+            PassportError::TooLarge { what } => say(&texts::E_TOO_LARGE, &[what]),
+            PassportError::Io { path, source } => say(
+                &texts::E_IO,
+                &[&path.display().to_string(), &source.to_string()],
+            ),
+            PassportError::Project { path, why } => {
+                say(&texts::E_PROJECT, &[&path.display().to_string(), why])
+            }
+        }
+    }
 }

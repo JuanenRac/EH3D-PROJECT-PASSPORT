@@ -19,6 +19,10 @@ path = "src/main.rs"
 [dependencies]
 # the scaffold of a command: the checked output, the text on one line and the bounded read of a file (EH3D-COMMON, built next to this repository)
 eh3d-cli-kit = { version = ">=0.0.1", path = "../EH3D-COMMON/crates/cli-kit" }
+# eh3d-project: the .eh3d project file of the suite, read with its integrity checked (EH3D-COMMON, built next to this repository)
+eh3d-project = { version = ">=0.0.1", path = "../EH3D-COMMON/crates/project" }
+# eh3d-i18n: the eight languages of the suite (EH3D-COMMON)
+eh3d-i18n = { version = ">=0.0.1", path = "../EH3D-COMMON/crates/i18n" }
 # sha2: the SHA-256 of the files and of the passport
 sha2 = "0.10"
 # serde / serde_json: the passport is plain JSON
