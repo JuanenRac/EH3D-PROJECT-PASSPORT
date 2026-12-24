@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-175-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-177-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**诚实性核对 - 今天真正能运行的内容：** 一个 Rust 库和一个命令行，读取护照（各部分始终写出的 JSON 文件，即使为空），找出错误的哈希、不安全的路径、重复项和没有版本的工具，输出其规范化内容的 SHA-256，把它与文件夹（只读）中的文件比较以找出缺失或已更改的文件，比较两份护照，并输出用于编写护照的文件引用。所有这些只用自身测试生成的数据运行过。它还能为套件的 `.eh3d` 项目生成护照（`from-project`：程序及版本、每个分支的内容哈希，以及项目读取器发现的问题），并指出之后哪些分支发生了变化；命令行支持八种语言。尚不存在：把历史、配置文件、元件或制造文件纳入护照、公钥签名，以及制造文件的重建。
+**诚实性核对 - 今天真正能运行的内容：** 一个 Rust 库和一个命令行，读取护照（各部分始终写出的 JSON 文件，即使为空），找出错误的哈希、不安全的路径、重复项和没有版本的工具，输出其规范化内容的 SHA-256，把它与文件夹（只读）中的文件比较以找出缺失或已更改的文件，比较两份护照，并输出用于编写护照的文件引用。所有这些只用自身测试生成的数据运行过。它还能为套件的 `.eh3d` 项目生成护照（`from-project`：程序及版本、每个分支的内容哈希，以及项目读取器发现的问题），并指出之后哪些分支发生了变化；命令行支持八种语言。尚不存在：把配置文件、元件或制造文件纳入护照、公钥签名，以及制造文件的重建。`from-project --history` 和 `--check` 按哈希和判定结果记录 EH3D-DESIGN-HISTORY 的历史以及各项检查报告。
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | 版本 | `0.1.0` |
 | 成熟度 | 脚手架 |
-| 测试 | 175 |
+| 测试 | 177 |
 | 技术栈 | Rust, Python 3.10+ |
 | 真实硬件 | 尚未在硬件上运行 |
 
@@ -52,14 +52,14 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 仓库检查 | 🟡 | 仓库检查、图片检查以及基础部分的 68 个测试都在 CI 中运行并通过。 |
-| 测试 | 🟡 | Rust 代码的 107 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的数据，其中包括带固定种子故障（文件缺失、被改动、被截短、被加长或被文件夹替换）的模拟项目文件夹及其修复。 |
+| 测试 | 🟡 | Rust 代码的 109 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的数据，其中包括带固定种子故障（文件缺失、被改动、被截短、被加长或被文件夹替换）的模拟项目文件夹及其修复。 |
 | 真实硬件 | 🟠 | 没有在任何机器或电路板上运行过：这里没有任何内容在硬件上试过。 |
-| 计划的功能 | 🟠 | 已编写：护照的各个部分、检查、规范化哈希、与文件夹文件的比较、两份护照之间的比较，以及 `.eh3d` 项目的护照。未编写：从项目中取得历史、配置文件和元件、制造文件的重建和公钥签名。 |
-| 需求 | 🟠 | 在 27 项需求中，21 项已实现，6 项处于原型阶段；没有一项已验证，测试所用的项目文件由同一个程序根据它自带的示例生成。 |
+| 计划的功能 | 🟠 | 已编写：护照的各个部分、检查、规范化哈希、与文件夹文件的比较、两份护照之间的比较，以及 `.eh3d` 项目的护照。未编写：从项目中取得配置文件和元件、制造文件的重建和公钥签名。 |
+| 需求 | 🟠 | 在 29 项需求中，23 项已实现，6 项处于原型阶段；没有一项已验证，测试所用的项目文件由同一个程序根据它自带的示例生成。 |
 
 ## 🎯 概述
 
-* **已有内容：** 一个无窗口的库和命令行，检查护照（`check`）、与文件夹比较（`verify`）、输出其哈希（`hash`）、比较两份护照（`compare`）并计算文件哈希（`hashfiles`）。 它还可以用密钥为护照加封印并校验封印（`seal`、`verify-seal`）：使用共享密钥的带密钥哈希，表明护照自封印后未被更改；它是可选的，密钥绝不会被打印，没有封印的护照与以前一样有效。 **计划中：** 把项目的历史、配置文件和元件纳入护照、制造文件的重建、可选签名，以及一种服务器任务。
+* **已有内容：** 一个无窗口的库和命令行，检查护照（`check`）、与文件夹比较（`verify`）、输出其哈希（`hash`）、比较两份护照（`compare`）并计算文件哈希（`hashfiles`）。 它还可以用密钥为护照加封印并校验封印（`seal`、`verify-seal`）：使用共享密钥的带密钥哈希，表明护照自封印后未被更改；它是可选的，密钥绝不会被打印，没有封印的护照与以前一样有效。 `from-project --history` 和 `--check` 按哈希和判定结果记录 EH3D-DESIGN-HISTORY 的历史以及各项检查报告。 **计划中：** 把项目的配置文件和元件纳入护照、制造文件的重建、可选签名，以及一种服务器任务。
 
 ## 🧩 在 EH3D 中的角色
 
@@ -90,6 +90,7 @@ cargo build --release
 cargo test
 cargo run -- check <passport.json>
 cargo run -- from-project <folder> <project.eh3d> > passport.json
+cargo run -- from-project <folder> <project.eh3d> --history <history.json> --check <name>=<report.json> > passport.json
 cargo run -- verify passport.json <folder> --lang en
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
@@ -99,7 +100,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-代码有 107 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
+代码有 109 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
 
 ## 🏗️ 构建与发布
 
@@ -122,10 +123,11 @@ EH3D-PROJECT-PASSPORT/
 │   ├── DEPENDENCIES.md THREAT_MODEL.md          与其他仓库的关系和威胁模型
 │   ├── DECISIONS.md STATUS.md                   适用的决策和如实的状态
 │   ├── NOT_YET.md RULES.md                      留待以后的想法和编写代码的规则
+│   ├── SUITE_FLOW.md                            一个示例项目经过五个程序
 │   └── adr/                                     已接受的决策记录
 ├── AGENTS.md                                    修改仓库的人需遵守的规则
 ├── src/                                         库和命令行
-├── tests/                                       保持需求登记表真实的测试
+├── tests/                                       测试，包括需求和程序间流程
 ├── Cargo.toml Cargo.lock deny.toml              Rust 包与依赖策略
 ├── rust-toolchain.toml                          固定的 Rust 工具链
 ├── tools/                                       仓库检查、其测试以及图片工具
@@ -144,7 +146,7 @@ EH3D-PROJECT-PASSPORT/
 
 **目前已知的限制**
 
-* 早期代码：只用自身测试的数据以及 PHOENIX-CAD 根据其自带示例生成的项目文件运行过；从项目中只取得程序和分支，不取历史，也不做公钥签名。
+* 早期代码：只用自身测试的数据以及 PHOENIX-CAD 根据其自带示例生成的项目文件运行过；从项目中只取得程序和分支（历史和检查报告来自用 `--history` 和 `--check` 指定的文件），也不做公钥签名。
 
 **下一步**
 
@@ -157,7 +159,7 @@ README 和文本提供英语、西班牙语、法语、意大利语、德语、�
 ## 🔗 相关项目
 
 * [EH3D-DOCS](https://github.com/JuanenRac/EH3D-DOCS)：套件地图、架构、约定和共享检查
-* 计划中的关系，尚未构建（EH3D-COMMON, EH3D-DESIGN-HISTORY, EH3D-PHOENIX-PCB, EH3D-DESIGN-VERIFIER, EH3D-MANUFACTURING-PROFILE, EH3D-COMPONENT-INTELLIGENCE, EH3D-LAB-BRIDGE）：见 [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)
+* 计划中的关系，尚未构建（EH3D-COMMON, EH3D-PHOENIX-PCB, EH3D-MANUFACTURING-PROFILE, EH3D-COMPONENT-INTELLIGENCE, EH3D-LAB-BRIDGE）：见 [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md)
 
 ## 📚 文档
 
@@ -167,6 +169,7 @@ README 和文本提供英语、西班牙语、法语、意大利语、德语、�
 * [需求](docs/REQUIREMENTS.md)： 功能登记表、每项的状态以及证明它的测试。
 * [状态](docs/STATUS.md)： 已有的、缺少的和仍未决定的。
 * [暂不包含](docs/NOT_YET.md)： 本版本暂不包含的好想法。
+* [程序之间的流程](docs/SUITE_FLOW.md)： 一个示例项目逐步经过套件的五个程序。
 * [修改仓库的规则](AGENTS.md)： 修改本仓库的人需要遵守的规则。
 
 ## 🤝 参与贡献与社区

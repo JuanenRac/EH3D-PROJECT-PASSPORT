@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-175-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-177-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**正直さの確認 - 今日実際に動くもの：** パスポート（空でも常に書かれるセクションを持つ JSON ファイル）を読み、不正なハッシュ、安全でないパス、重複、バージョンのないツールを見つけ、正規化した内容の SHA-256 を表示し、フォルダー（読み取りのみ）のファイルと比べて欠落や変更を見つけ、2 つのパスポートを比較し、パスポートを書くためのファイル参照を表示する Rust のライブラリとコマンドラインがあります。すべて自身のテストが作ったデータでしか動かしていません。さらに、スイートの `.eh3d` プロジェクトのパスポートを作成し（`from-project`：プログラムとバージョン、各ブランチの内容ハッシュ、プロジェクトの読み取りで見つかった問題）、その後に変化したブランチを知らせます。コマンドラインは 8 言語に対応します。存在しないもの：履歴・プロファイル・部品・製造ファイルのパスポートへの取り込み、公開鍵による署名、製造ファイルの再構築。
+**正直さの確認 - 今日実際に動くもの：** パスポート（空でも常に書かれるセクションを持つ JSON ファイル）を読み、不正なハッシュ、安全でないパス、重複、バージョンのないツールを見つけ、正規化した内容の SHA-256 を表示し、フォルダー（読み取りのみ）のファイルと比べて欠落や変更を見つけ、2 つのパスポートを比較し、パスポートを書くためのファイル参照を表示する Rust のライブラリとコマンドラインがあります。すべて自身のテストが作ったデータでしか動かしていません。さらに、スイートの `.eh3d` プロジェクトのパスポートを作成し（`from-project`：プログラムとバージョン、各ブランチの内容ハッシュ、プロジェクトの読み取りで見つかった問題）、その後に変化したブランチを知らせます。コマンドラインは 8 言語に対応します。存在しないもの：プロファイル・部品・製造ファイルのパスポートへの取り込み、公開鍵による署名、製造ファイルの再構築。`from-project --history` と `--check` は、EH3D-DESIGN-HISTORY の履歴と検査レポートをハッシュと判定とともに記録します。
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | バージョン | `0.1.0` |
 | 成熟度 | 足場 |
-| テスト | 175 |
+| テスト | 177 |
 | 技術スタック | Rust, Python 3.10+ |
 | 実機での動作 | まだハードウェアでは実行していません |
 
@@ -52,14 +52,14 @@ GPL-3.0-or-later - see LICENSE
 | 領域 | 状態 | ここでの意味 |
 |---|---|---|
 | リポジトリ チェック | 🟡 | リポジトリ チェック、画像のチェック、基盤の 68 件のテストは CI で実行され、通っています。 |
-| テスト | 🟡 | Rust コードの 107 件と基盤の 68 件のテストがコンピューター上で成功します。使うのはテスト自身が作ったデータだけで、固定シードの故障（ファイルの欠落・改変・切り詰め・追記・フォルダへの置き換え）を与えた模擬プロジェクトフォルダとその修復も含みます。 |
+| テスト | 🟡 | Rust コードの 109 件と基盤の 68 件のテストがコンピューター上で成功します。使うのはテスト自身が作ったデータだけで、固定シードの故障（ファイルの欠落・改変・切り詰め・追記・フォルダへの置き換え）を与えた模擬プロジェクトフォルダとその修復も含みます。 |
 | 実機 | 🟠 | どの機械やボードでも実行していません。ここにあるものは、ハードウェア上で試していません。 |
-| 計画中の機能 | 🟠 | 作成済み：パスポートのセクション、検査、正規化ハッシュ、フォルダーのファイルとの比較、2 つのパスポートの比較、`.eh3d` プロジェクトのパスポート。未作成：プロジェクトからの履歴・プロファイル・部品の取り込み、製造ファイルの再構築、公開鍵による署名。 |
-| 要件 | 🟠 | 27 件の要件のうち、21 件は実装済み、6 件はプロトタイプです。検証済みのものはなく、テストのプロジェクトファイルは 1 つのプログラムが自身の例から書いたものです。 |
+| 計画中の機能 | 🟠 | 作成済み：パスポートのセクション、検査、正規化ハッシュ、フォルダーのファイルとの比較、2 つのパスポートの比較、`.eh3d` プロジェクトのパスポート。未作成：プロジェクトからのプロファイル・部品の取り込み、製造ファイルの再構築、公開鍵による署名。 |
+| 要件 | 🟠 | 29 件の要件のうち、23 件は実装済み、6 件はプロトタイプです。検証済みのものはなく、テストのプロジェクトファイルは 1 つのプログラムが自身の例から書いたものです。 |
 
 ## 🎯 概要
 
-* **あるもの：** ウィンドウのないライブラリとコマンドラインで、パスポートを検査し（`check`）、フォルダーと比べ（`verify`）、ハッシュを表示し（`hash`）、2 つのパスポートを比較し（`compare`）、ファイルのハッシュを求めます（`hashfiles`）。 鍵でパスポートに封印し、封印を検証します（`seal`、`verify-seal`）：共有秘密による鍵付きハッシュで、封印後にパスポートが変更されていないことを示します。任意であり、鍵は決して表示されず、封印のないパスポートも従来どおり有効です。 **計画中：** プロジェクトの履歴・プロファイル・部品のパスポートへの取り込み、製造ファイルの再構築、任意の署名、サーバーのタスクの一種。
+* **あるもの：** ウィンドウのないライブラリとコマンドラインで、パスポートを検査し（`check`）、フォルダーと比べ（`verify`）、ハッシュを表示し（`hash`）、2 つのパスポートを比較し（`compare`）、ファイルのハッシュを求めます（`hashfiles`）。 鍵でパスポートに封印し、封印を検証します（`seal`、`verify-seal`）：共有秘密による鍵付きハッシュで、封印後にパスポートが変更されていないことを示します。任意であり、鍵は決して表示されず、封印のないパスポートも従来どおり有効です。 `from-project --history` と `--check` は、EH3D-DESIGN-HISTORY の履歴と検査レポートをハッシュと判定とともに記録します。 **計画中：** プロジェクトのプロファイル・部品のパスポートへの取り込み、製造ファイルの再構築、任意の署名、サーバーのタスクの一種。
 
 ## 🧩 EH3D での役割
 
@@ -90,6 +90,7 @@ cargo build --release
 cargo test
 cargo run -- check <passport.json>
 cargo run -- from-project <folder> <project.eh3d> > passport.json
+cargo run -- from-project <folder> <project.eh3d> --history <history.json> --check <name>=<report.json> > passport.json
 cargo run -- verify passport.json <folder> --lang en
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
@@ -99,7 +100,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 テスト
 
-コードには 107 件のテスト（`cargo test`）、基盤には 68 件のテスト（`python -I -m unittest discover -s tools -p "test_*.py"`）があり、すべてコンピューター上で通っています。CI は、リポジトリ チェック、画像のチェック、基盤のテストに加え、Rust コードについては書式チェック、警告をエラーとする clippy、そしてテストを Linux と Windows で実行します。
+コードには 109 件のテスト（`cargo test`）、基盤には 68 件のテスト（`python -I -m unittest discover -s tools -p "test_*.py"`）があり、すべてコンピューター上で通っています。CI は、リポジトリ チェック、画像のチェック、基盤のテストに加え、Rust コードについては書式チェック、警告をエラーとする clippy、そしてテストを Linux と Windows で実行します。
 
 ## 🏗️ ビルドとリリース
 
@@ -122,10 +123,11 @@ EH3D-PROJECT-PASSPORT/
 │   ├── DEPENDENCIES.md THREAT_MODEL.md          他のリポジトリとの関係と脅威モデル
 │   ├── DECISIONS.md STATUS.md                   適用される決定事項と正直な状況
 │   ├── NOT_YET.md RULES.md                      後回しにしたアイデアとコードの記述規則
+│   ├── SUITE_FLOW.md                            5 つのプログラムを通る 1 つの例
 │   └── adr/                                     承認された決定の記録
 ├── AGENTS.md                                    リポジトリを変更する人のための規則
 ├── src/                                         ライブラリとコマンドライン
-├── tests/                                       要件一覧を正しく保つテスト
+├── tests/                                       テスト（要件とプログラム間の流れを含む）
 ├── Cargo.toml Cargo.lock deny.toml              Rust パッケージと依存関係の方針
 ├── rust-toolchain.toml                          固定されたRustツールチェーン
 ├── tools/                                       リポジトリ チェック、そのテスト、画像のツール
@@ -144,7 +146,7 @@ EH3D-PROJECT-PASSPORT/
 
 **現時点で分かっている制限**
 
-* 初期のコード：自身のテストのデータと、PHOENIX-CAD が自身の例から書いたプロジェクトファイルでしか動かしていません。プロジェクトから取り込むのはプログラムとブランチだけで、履歴は取り込まず、公開鍵による署名もしません。
+* 初期のコード：自身のテストのデータと、PHOENIX-CAD が自身の例から書いたプロジェクトファイルでしか動かしていません。プロジェクトから取り込むのはプログラムとブランチだけで（履歴と検査レポートは `--history` と `--check` で指定したファイルから記録します）、公開鍵による署名もしません。
 
 **次のステップ**
 
@@ -157,7 +159,7 @@ README とテキストは、英語、スペイン語、フランス語、イタ�
 ## 🔗 関連プロジェクト
 
 * [EH3D-DOCS](https://github.com/JuanenRac/EH3D-DOCS)：スイートの地図、アーキテクチャ、規約、共有チェック
-* 計画中の関係（未構築）（EH3D-COMMON, EH3D-DESIGN-HISTORY, EH3D-PHOENIX-PCB, EH3D-DESIGN-VERIFIER, EH3D-MANUFACTURING-PROFILE, EH3D-COMPONENT-INTELLIGENCE, EH3D-LAB-BRIDGE）：[docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) を参照
+* 計画中の関係（未構築）（EH3D-COMMON, EH3D-PHOENIX-PCB, EH3D-MANUFACTURING-PROFILE, EH3D-COMPONENT-INTELLIGENCE, EH3D-LAB-BRIDGE）：[docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) を参照
 
 ## 📚 ドキュメント
 
@@ -167,6 +169,7 @@ README とテキストは、英語、スペイン語、フランス語、イタ�
 * [要件](docs/REQUIREMENTS.md)： 機能の一覧、それぞれの状態、それを示すテスト。
 * [状況](docs/STATUS.md)： 存在するもの、足りないもの、まだ未決のこと。
 * [まだ対象外](docs/NOT_YET.md)： このバージョンに含めなかった良いアイデア。
+* [プログラム間の流れ](docs/SUITE_FLOW.md)： 1 つの例のプロジェクトがスイートの 5 つのプログラムを順に通る流れ。
 * [リポジトリ変更の規則](AGENTS.md)： リポジトリを変更する人のための規則。
 
 ## 🤝 コントリビュートとコミュニティ
