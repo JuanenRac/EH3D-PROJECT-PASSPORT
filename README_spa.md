@@ -12,7 +12,7 @@ GPL-3.0-or-later - see LICENSE
 
 <p align="center"><a href="README.md">🇺🇸 English</a> | 🇪🇸 <b>Español</b> | <a href="README_fra.md">🇫🇷 Français</a> | <a href="README_ita.md">🇮🇹 Italiano</a> | <a href="README_deu.md">🇩🇪 Deutsch</a> | <a href="README_zho.md">🇨🇳 中文</a> | <a href="README_jpn.md">🇯🇵 日本語</a> | <a href="README_por.md">🇵🇹 Português</a></p>
 
-### EH3D-PROJECT-PASSPORT: el pasaporte técnico de un proyecto: herramientas, ficheros de entrada y de salida con sus hashes, comprobaciones, limitaciones y decisiones pendientes. Código inicial.
+### EH3D-PROJECT-PASSPORT: el pasaporte técnico de un proyecto: herramientas, archivos de entrada y de salida con sus hashes, comprobaciones, limitaciones y decisiones pendientes. Código inicial.
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
@@ -25,7 +25,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Comprobación de honestidad - lo que se ejecuta hoy:** una biblioteca de Rust y una línea de comandos que leen un pasaporte (un fichero JSON cuyas secciones se escriben siempre, aunque estén vacías), encuentran hashes incorrectos, rutas inseguras, duplicados y herramientas sin versión, muestran el SHA-256 de su contenido canónico, lo comparan con los ficheros de una carpeta (que solo se lee) para hallar los que faltan o han cambiado, comparan dos pasaportes y muestran las referencias de ficheros para escribir uno. Todo se ha ejecutado solo con datos hechos por sus propias pruebas. También hace el pasaporte de un proyecto `.eh3d` de la suite (`from-project`: programas y versiones, el hash de contenido de cada rama y lo que el lector del proyecto encuentra mal) e indica qué ramas cambiaron después; la línea de comandos habla ocho idiomas. Lo que no existe: llevar al pasaporte el historial, los perfiles, los componentes o los ficheros de fabricación, la firma con clave pública y la reconstrucción de los ficheros de fabricación.
+**Comprobación de honestidad - lo que se ejecuta hoy:** una biblioteca de Rust y una línea de comandos que leen un pasaporte (un archivo JSON cuyas secciones se escriben siempre, aunque estén vacías), encuentran hashes incorrectos, rutas inseguras, duplicados y herramientas sin versión, muestran el SHA-256 de su contenido canónico, lo comparan con los archivos de una carpeta (que solo se lee) para hallar los que faltan o han cambiado, comparan dos pasaportes y muestran las referencias de archivos para escribir uno. Todo se ha ejecutado solo con datos hechos por sus propias pruebas. También hace el pasaporte de un proyecto `.eh3d` de la suite (`from-project`: programas y versiones, el hash de contenido de cada rama y lo que el lector del proyecto encuentra mal) e indica qué ramas cambiaron después; la línea de comandos habla ocho idiomas. Lo que no existe: llevar al pasaporte el historial, los perfiles, los componentes o los archivos de fabricación, la firma con clave pública y la reconstrucción de los archivos de fabricación.
 
 ---
 
@@ -54,12 +54,12 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 68 pruebas de la base se ejecutan en el CI y pasan. |
 | Pruebas | 🟡 | Las 107 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas, incluida una carpeta de proyecto simulada con fallos de semilla fija (un archivo ausente, alterado, cortado, ampliado o sustituido por una carpeta) y su reparación. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
-| Función planificada | 🟠 | Escrito: las secciones del pasaporte, las comprobaciones, el hash canónico, la comparación con los ficheros de una carpeta y entre dos pasaportes, y el pasaporte de un proyecto `.eh3d`. Sin escribir: el historial, los perfiles y los componentes tomados de un proyecto, la reconstrucción de los ficheros de fabricación y una firma con clave pública. |
-| Requisitos | 🟠 | De los 27 requisitos, 21 están implementados y 6 en prototipo; ninguno está validado y los ficheros de proyecto de las pruebas los escribió un solo programa a partir de su propio ejemplo. |
+| Función planificada | 🟠 | Escrito: las secciones del pasaporte, las comprobaciones, el hash canónico, la comparación con los archivos de una carpeta y entre dos pasaportes, y el pasaporte de un proyecto `.eh3d`. Sin escribir: el historial, los perfiles y los componentes tomados de un proyecto, la reconstrucción de los archivos de fabricación y una firma con clave pública. |
+| Requisitos | 🟠 | De los 27 requisitos, 21 están implementados y 6 en prototipo; ninguno está validado y los archivos de proyecto de las pruebas los escribió un solo programa a partir de su propio ejemplo. |
 
 ## 🎯 Resumen
 
-* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que comprueban un pasaporte (`check`), lo comparan con una carpeta (`verify`), muestran su hash (`hash`), comparan dos pasaportes (`compare`) y calculan el hash de ficheros (`hashfiles`). También sella un pasaporte con una clave y comprueba el sello (`seal`, `verify-seal`): un hash con clave y secreto compartido que muestra que el pasaporte no cambió desde que se selló; es opcional, la clave nunca se imprime y un pasaporte sin sello es tan válido como antes. **Planificado:** el historial, los perfiles y los componentes de un proyecto en su pasaporte, la reconstrucción de los ficheros de fabricación, la firma opcional y un tipo de tarea del servidor.
+* **Lo que existe:** una biblioteca y una línea de comandos, sin ventana, que comprueban un pasaporte (`check`), lo comparan con una carpeta (`verify`), muestran su hash (`hash`), comparan dos pasaportes (`compare`) y calculan el hash de archivos (`hashfiles`). También sella un pasaporte con una clave y comprueba el sello (`seal`, `verify-seal`): un hash con clave y secreto compartido que muestra que el pasaporte no cambió desde que se selló; es opcional, la clave nunca se imprime y un pasaporte sin sello es tan válido como antes. **Planificado:** el historial, los perfiles y los componentes de un proyecto en su pasaporte, la reconstrucción de los archivos de fabricación, la firma opcional y un tipo de tarea del servidor.
 
 ## 🧩 Papel en EH3D
 
@@ -76,10 +76,10 @@ Cómo encajan las partes de este repositorio: quién lo usa, qué contiene y de 
 ## 🖼️ Capturas de pantalla
 
 <p align="center">
-  <img src="images/screens/project-passport-01-cli.png" alt="La línea de órdenes escribiendo referencias de ficheros, comprobando un pasaporte y encontrando un fichero que cambió" width="100%">
+  <img src="images/screens/project-passport-01-cli.png" alt="La línea de órdenes escribiendo referencias de archivos, comprobando un pasaporte y encontrando un archivo que cambió" width="100%">
 </p>
 
-<p align="center"><em>La línea de órdenes: `hashfiles` muestra las referencias de los ficheros para un pasaporte, `check` no encuentra nada mal en un pasaporte correcto (código de salida 0) y `verify` informa de `PHOENIX-PASS-005` cuando un fichero ya no tiene el contenido que registró el pasaporte (código de salida 1).</em></p>
+<p align="center"><em>La línea de órdenes: `hashfiles` muestra las referencias de los archivos para un pasaporte, `check` no encuentra nada mal en un pasaporte correcto (código de salida 0) y `verify` informa de `PHOENIX-PASS-005` cuando un archivo ya no tiene el contenido que registró el pasaporte (código de salida 1).</em></p>
 
 ## 🚀 Inicio rápido
 
@@ -103,7 +103,7 @@ El código tiene 107 pruebas (`cargo test`) y la base tiene 68 (`python -I -m un
 
 ## 🏗️ Compilación y publicación
 
-La versión vive en el fichero `VERSION` y en `eh3d.project.json`, y cada versión tiene su entrada en [CHANGELOG.md](CHANGELOG.md). `cargo build --release` compila la biblioteca y el programa `eh3d-project-passport`; las versiones se publican en GitHub.
+La versión vive en el archivo `VERSION` y en `eh3d.project.json`, y cada versión tiene su entrada en [CHANGELOG.md](CHANGELOG.md). `cargo build --release` compila la biblioteca y el programa `eh3d-project-passport`; las versiones se publican en GitHub.
 
 ## 📂 Estructura del repositorio
 
@@ -144,7 +144,7 @@ EH3D-PROJECT-PASSPORT/
 
 **Límites conocidos hoy**
 
-* Código inicial: solo se ha ejecutado con datos de sus propias pruebas y con ficheros de proyecto que PHOENIX-CAD escribió desde su propio ejemplo; de un proyecto toma los programas y las ramas, no su historial, y no firma con clave pública.
+* Código inicial: solo se ha ejecutado con datos de sus propias pruebas y con archivos de proyecto que PHOENIX-CAD escribió desde su propio ejemplo; de un proyecto toma los programas y las ramas, no su historial, y no firma con clave pública.
 
 **Siguiente**
 
