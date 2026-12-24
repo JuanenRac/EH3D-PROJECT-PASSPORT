@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.1] - The flow between the five traceability programs
+
 ### Added
 
 - **`from-project --history` and `--check`:** the passport records the history of EH3D-DESIGN-HISTORY (after checking its chain) and the reports of the checks, such as the report of EH3D-DESIGN-VERIFIER and the gate of EH3D-VALIDATION-LAB, by their hash and verdict, so `verify` says when any of them changed; a check of another revision is written as pending.

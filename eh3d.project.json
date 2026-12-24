@@ -2,7 +2,7 @@
   "schema_version": "1.1",
   "ecosystem": "EH3D",
   "name": "EH3D-PROJECT-PASSPORT",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "role": "tool",
   "stack": "rust",
   "technologies": [
@@ -20,7 +20,7 @@
     "EH3D-COMMON"
   ],
   "build": "cargo build --release; cargo test",
-  "notes": "Scaffolding v0.1.0: early code. Technical passport of a project: a Rust library and command line that read a passport (a JSON file whose sections are always written) with the tools and versions, the input and output files with their SHA-256, the results of the checks, the limitations and the pending decisions, find bad hashes, unsafe paths, duplicates and tools without a version, print the hash of the canonical content, compare the passport with the files of a folder (only read) compare two passports and make the passport of a .eh3d project of the suite, telling which branches changed afterwards, in eight languages. It has run on data made by its own tests and on project files PHOENIX-CAD wrote from its own example; the history, profiles and components of a project are not taken into the passport, and the rebuilding of the manufacturing files and a public-key signature are not written.",
+  "notes": "Scaffolding v0.1.1: early code. Technical passport of a project: a Rust library and command line that read a passport (a JSON file whose sections are always written) with the tools and versions, the input and output files with their SHA-256, the results of the checks, the limitations and the pending decisions, find bad hashes, unsafe paths, duplicates and tools without a version, print the hash of the canonical content, compare the passport with the files of a folder (only read) compare two passports and make the passport of a .eh3d project of the suite, telling which branches changed afterwards, in eight languages. It has run on data made by its own tests and on project files PHOENIX-CAD wrote from its own example; the history, profiles and components of a project are not taken into the passport, and the rebuilding of the manufacturing files and a public-key signature are not written.",
   "native_version": {
     "file": "VERSION",
     "pattern": "^(\\d+\\.\\d+\\.\\d+)"
