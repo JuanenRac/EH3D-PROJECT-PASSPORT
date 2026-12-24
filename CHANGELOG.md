@@ -16,6 +16,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **One word for one thing in the translations:** Spanish says "archivo" (it said "fichero" in places); Chinese says "机器" for the machine. The term the suite already used most was taken; no native speaker reviewed it.
 - The library and program now also build against the project container and the languages of EH3D-COMMON; the third-party notices list the crates that brings.
 
 ## [0.1.0] - Records of laboratory tests and one lint block
