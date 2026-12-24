@@ -10,6 +10,7 @@
 
 use crate::config::Config;
 use crate::error::PassportError;
+use crate::evidence::{self, Evidence};
 use crate::passport::{hash_files, Finding, Passport};
 use crate::seal::Status;
 use crate::texts::{self, fill, Lang};
@@ -144,14 +145,31 @@ fn read_key(path: &str, config: &Config) -> Result<Vec<u8>, PassportError> {
     crate::seal::key_from_text(text.as_bytes(), config)
 }
 
+/// The `--check NAME=FILE` options, taken out of the arguments in the order they were given.
+fn take_checks(args: &mut Vec<String>) -> Result<Vec<(String, String)>, Stop> {
+    let mut out = Vec::new();
+    while let Some(at) = args.iter().position(|a| a == "--check") {
+        let pair = args.get(at + 1).and_then(|v| v.split_once('='));
+        let Some((name, file)) = pair.filter(|(n, f)| !n.is_empty() && !f.is_empty()) else {
+            return Err(Stop::Usage);
+        };
+        out.push((name.to_string(), file.to_string()));
+        args.drain(at..=at + 1);
+    }
+    Ok(out)
+}
+
 fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i32, Stop> {
     let mut config = Config::default();
     if let Some(path) = take_value(&mut args, "--config")? {
         config = Config::parse(&read_text(Path::new(&path), 1024 * 1024)?)?;
     }
     let created = take_value(&mut args, "--created")?;
+    let history = take_value(&mut args, "--history")?;
+    let checks = take_checks(&mut args)?;
     refuse_unknown(&args)?;
-    if created.is_some() && args.first().map(String::as_str) != Some("from-project") {
+    let records = created.is_some() || history.is_some() || !checks.is_empty();
+    if records && args.first().map(String::as_str) != Some("from-project") {
         return Err(Stop::Usage);
     }
     let load = |path: &str| -> Result<Passport, PassportError> {
@@ -175,8 +193,15 @@ fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i3
             Ok(if findings.is_empty() { 0 } else { 1 })
         }
         ["from-project", folder, project] => {
-            let passport =
-                crate::suite::from_project(Path::new(folder), project, created.clone(), &config)?;
+            let base = Path::new(folder);
+            let mut passport = crate::suite::from_project(base, project, created.clone(), &config)?;
+            let evidence = Evidence {
+                history: history.clone(),
+                checks: checks.clone(),
+            };
+            if evidence.history.is_some() || !evidence.checks.is_empty() {
+                passport = evidence::record(passport, base, &evidence, &config)?;
+            }
             let _ = writeln!(out, "{}", passport.to_json()?);
             Ok(0)
         }

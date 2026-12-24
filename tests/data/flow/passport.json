@@ -1,0 +1,61 @@
+{
+  "project": "box-r1",
+  "created": "2030-01-01T10:00:00Z",
+  "tools": [
+    {
+      "name": "cad",
+      "version": "0.2.2"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "history.json",
+      "sha256": "a6fa5469941c8d19e5040649d67a17b81d63903d7e5580f6f74d6bea63b17b72",
+      "note": "history: 32 operations, head 55a4b8aba20c037b58bb57f9980d4bf55c2a852f2703b462faad7db446bee854"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "gate.json",
+      "sha256": "3f647427ad8c7b586686a44d1b6f88f955479171f1410895ec2e2ba4488d43e7",
+      "note": "check validation-lab"
+    },
+    {
+      "path": "report-r2.json",
+      "sha256": "f71cb4047ae1f0218e08853c664ea1e53a0fbc7b1d1e3ef4c31ac3f2031fdf4d",
+      "note": "check design-verifier"
+    }
+  ],
+  "checks": [
+    {
+      "name": "design-verifier",
+      "verdict": "pass",
+      "report_sha256": "f71cb4047ae1f0218e08853c664ea1e53a0fbc7b1d1e3ef4c31ac3f2031fdf4d"
+    },
+    {
+      "name": "eh3d-project",
+      "verdict": "pass",
+      "report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "validation-lab",
+      "verdict": "pass",
+      "report_sha256": "3f647427ad8c7b586686a44d1b6f88f955479171f1410895ec2e2ba4488d43e7"
+    }
+  ],
+  "suite_project": {
+    "file": "box.eh3d",
+    "id": "cad-3c69478e3c175483bc62b393c7c00113",
+    "branches": [
+      {
+        "id": "cad",
+        "app": "cad",
+        "app_version": "0.2.2",
+        "format": "1.0",
+        "content_hash": "f87558fc0c0e7991907b3245fc06c6991efde883ded4ea5e276a582acbce5d3a"
+      }
+    ]
+  },
+  "limitations": [],
+  "pending": []
+}

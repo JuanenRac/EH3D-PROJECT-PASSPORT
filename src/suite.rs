@@ -65,7 +65,11 @@ struct State {
 }
 
 /// The file of the project in the folder, after the rules of paths and links.
-fn locate(base: &Path, file: &str, config: &Config) -> Result<std::path::PathBuf, PassportError> {
+pub(crate) fn locate(
+    base: &Path,
+    file: &str,
+    config: &Config,
+) -> Result<std::path::PathBuf, PassportError> {
     if !is_safe_path(file) {
         return Err(PassportError::UnsafePath(file.to_string()));
     }

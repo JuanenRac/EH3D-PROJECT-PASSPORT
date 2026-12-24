@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because the only real project files it has read are the two that PHOENIX-CAD wrote from its own example for the tests, and it has read no real manufacturing files.
 
-The register has 27 requirements: 21 implemented, 6 prototype, 0 planned and 0 validated. By progress: 21 done, 6 partial, 0 pending and 0 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 29 requirements: 23 implemented, 6 prototype, 0 planned and 0 validated. By progress: 23 done, 6 partial, 0 pending and 0 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -66,3 +66,5 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | PPAS-025 | A project that is missing or broken is a finding, and an unsafe path is never read. | implemented | done | host-test | `suite_project::a_project_that_is_missing_or_broken_is_a_finding_and_an_unsafe_path_is_never_read` | - |
 | PPAS-026 | The passport of a project is written, read and verified from the command line. | implemented | done | host-test | `suite_project::a_passport_of_a_project_is_written_read_and_verified_from_the_command_line` | - |
 | PPAS-027 | The command line speaks the eight languages of the suite. | implemented | done | host-test | `suite_project::the_command_line_speaks_the_eight_languages` | - |
+| PPAS-028 | The history and the reports of the checks of the other programs are recorded by their hash with their verdict; a history that does not chain is refused and a check of another revision is pending. | implemented | done | host-test | `flow::a_report_of_an_earlier_revision_is_pending_and_an_edited_history_is_refused` | - |
+| PPAS-029 | The example of the flow between the programs gives the same passport, which verifies until a recorded file changes. | implemented | done | host-test | `flow::the_passport_records_what_the_other_programs_wrote_and_tells_what_changed_later` | - |

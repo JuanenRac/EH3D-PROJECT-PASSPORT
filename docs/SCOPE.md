@@ -22,15 +22,15 @@ The technical passport of a project: one record that holds what is needed to rev
 * It is not a certificate and makes no claim of compliance with any standard.
 * No key of a seal or of a signature is ever stored in a repository, and a seal is never required to open a local project.
 * It does not run checks itself: it records the results of the other tools and their versions.
-* It does not take the history, profiles or components of a project into the passport yet, it does not open an encrypted branch and it does not rebuild the manufacturing files.
+* It does not take the profiles or components of a project into the passport yet, it does not open an encrypted branch and it does not rebuild the manufacturing files.
 * It does not claim that anything was proven on a real project: the evidence of every capability is `simulator` or `host-test`.
 
 ## Where it sits
 
-* **It reads:** a passport file (JSON), a `.eh3d` project (never written), the files of a folder it is asked to hash or to verify, and a settings file (the rule about tool versions, whether links are followed, the size limits).
+* **It reads:** a passport file (JSON), a `.eh3d` project (never written), a history and the reports of checks, the files of a folder it is asked to hash or to verify, and a settings file (the rule about tool versions, whether links are followed, the size limits).
 * **It writes:** the passport or the hashes it is asked to print, to the standard output or to a file the person names; it never writes to the files it verifies.
 * **It is read by:** nothing reads it yet: the server and the clients do not store or show the passport yet.
-* **It depends on:** EH3D-COMMON at build time (the project container, the command kit and the languages). The history of EH3D-DESIGN-HISTORY is not recorded yet.
+* **It depends on:** EH3D-COMMON at build time (the project container, the command kit and the languages). The history of EH3D-DESIGN-HISTORY, the report of EH3D-DESIGN-VERIFIER and the gate of EH3D-VALIDATION-LAB are read as files and recorded by their hash.
 
 ## What it never decides
 

@@ -69,6 +69,14 @@ pub enum PassportError {
         #[source]
         source: std::io::Error,
     },
+    /// A file of another program of the suite that cannot be recorded.
+    #[error("{file} cannot be recorded: {why}")]
+    Evidence {
+        /// The path, as given by the caller.
+        file: String,
+        /// Why.
+        why: String,
+    },
     /// A project file of the suite that cannot be read.
     #[error("{path} is not a project that can be read: {why}")]
     Project {
@@ -105,6 +113,7 @@ impl PassportError {
                 &texts::E_IO,
                 &[&path.display().to_string(), &source.to_string()],
             ),
+            PassportError::Evidence { file, why } => say(&texts::E_EVIDENCE, &[file, why]),
             PassportError::Project { path, why } => {
                 say(&texts::E_PROJECT, &[&path.display().to_string(), why])
             }
