@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **`from-project --history` and `--check`:** the passport records the history of EH3D-DESIGN-HISTORY (after checking its chain) and the reports of the checks, such as the report of EH3D-DESIGN-VERIFIER and the gate of EH3D-VALIDATION-LAB, by their hash and verdict, so `verify` says when any of them changed; a check of another revision is written as pending.
+- **An example of the flow between the programs of the suite** (`docs/SUITE_FLOW.md`), with a test of the step of this program.
+
 ### Fixed
 
 - **`--help` and `-h` print the usage and end with 0 (fix).** They printed it on the error output as a wrong use (exit code 2), although the convention of the suite says that `--help` ends with 0.

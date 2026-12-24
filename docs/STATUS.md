@@ -2,11 +2,11 @@
 
 ## Current state
 
-EH3D-PROJECT-PASSPORT is early code on a computer: a Rust library and a command line (`check`, `verify`, `hash`, `compare`, `hashfiles`, `seal`, `verify-seal`, `from-project`, in eight languages) that read a passport, check it, compare it with the files of a folder and compare two passports. A simulated project folder with seeded faults and its repair checks that the verification finds exactly what was broken. It also makes the passport of a `.eh3d` project of the suite and tells which branches changed afterwards. It has run on data made by its own tests and on two project files that PHOENIX-CAD 0.2.2 wrote from its own example; taking the history, profiles and components of a project, the rebuilding of the manufacturing files and a public-key signature are not written, and no requirement is validated.
+EH3D-PROJECT-PASSPORT is early code on a computer: a Rust library and a command line (`check`, `verify`, `hash`, `compare`, `hashfiles`, `seal`, `verify-seal`, `from-project`, in eight languages) that read a passport, check it, compare it with the files of a folder and compare two passports. A simulated project folder with seeded faults and its repair checks that the verification finds exactly what was broken. It also makes the passport of a `.eh3d` project of the suite and tells which branches changed afterwards, and records the history and the reports of the other programs. It has run on data made by its own tests and on two project files that PHOENIX-CAD 0.2.2 wrote from its own example; taking the profiles and components of a project, the rebuilding of the manufacturing files and a public-key signature are not written, and no requirement is validated.
 
 ## Capabilities
 
-The official state of each capability is in `REQUIREMENTS.md`. The register has 27 requirements: 21 implemented, 6 prototype, 0 planned and 0 validated. By progress: 21 done, 6 partial, 0 pending and 0 blocked. This page never states a state that `REQUIREMENTS.md` does not.
+The official state of each capability is in `REQUIREMENTS.md`. The register has 29 requirements: 23 implemented, 6 prototype, 0 planned and 0 validated. By progress: 23 done, 6 partial, 0 pending and 0 blocked. This page never states a state that `REQUIREMENTS.md` does not.
 
 ## Open questions
 
