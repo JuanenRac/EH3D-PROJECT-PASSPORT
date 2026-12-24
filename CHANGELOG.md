@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **`--help` and `-h` print the usage and end with 0 (fix).** They printed it on the error output as a wrong use (exit code 2), although the convention of the suite says that `--help` ends with 0.
+
 ### Added
 
 - **The passport of a project of the suite:** `from-project <folder> <project.eh3d>` writes the passport of a `.eh3d` project: the programs and versions, the content hash of each branch, the check of the shared project reader, the encrypted branches as limitations and the branches out of date as pending. `verify` then tells which branch changed, is missing or was not recorded, whether it is another project and what the reader finds wrong (`PHOENIX-PASS-007` to `PHOENIX-PASS-012`). A branch is compared by its content, so a file saved again without changes is the same project; the section is optional, so existing passports keep their bytes, hash and seal. The project is never written. 8 new tests, with project files written by PHOENIX-CAD 0.2.2.
