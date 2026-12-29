@@ -8,6 +8,7 @@
 
 use crate::config::Config;
 use crate::error::PassportError;
+use crate::parts::{ComponentRef, ProfileRef};
 use crate::suite::SuiteProject;
 use crate::texts::{self, fill, Lang, Text};
 use crate::Code;
@@ -64,7 +65,7 @@ pub struct RecordRef {
     pub record_sha256: String,
 }
 
-/// The passport. Every section is required except `records` and `suite_project`, which an older passport does not have: an empty section is written as empty, and an empty `records` or no project file is not written at all.
+/// The passport. Every section is required except `records`, `suite_project`, `profiles` and `components`, which an older passport does not have: an empty section is written as empty, and an empty `records`, `profiles` or `components` or no project file is not written at all.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Passport {
@@ -87,6 +88,12 @@ pub struct Passport {
     /// The project file of the suite (`.eh3d`) the passport cites, with the content hash of each branch. Not written when there is none.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub suite_project: Option<SuiteProject>,
+    /// The manufacturing profiles the passport cites, by the SHA-256 of their content. Not written when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub profiles: Vec<ProfileRef>,
+    /// The components that the project states. Not written when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub components: Vec<ComponentRef>,
     /// The known limitations.
     pub limitations: Vec<String>,
     /// The decisions still pending.
@@ -259,6 +266,8 @@ impl Passport {
                 .suite_project
                 .as_ref()
                 .map_or(0, |s| s.branches.len()),
+            passport.profiles.len(),
+            passport.components.len(),
             passport.limitations.len(),
             passport.pending.len(),
         ]
@@ -298,6 +307,11 @@ impl Passport {
                 ))
             });
         }
+        p.profiles.sort_by(|a, b| {
+            (&a.profile, a.kind, a.version, &a.sha256)
+                .cmp(&(&b.profile, b.kind, b.version, &b.sha256))
+        });
+        p.components.sort();
         p.limitations.sort();
         p.pending.sort();
         p
@@ -370,6 +384,18 @@ impl Passport {
             }
             if record_names.insert(r.name.as_str(), ()).is_some() {
                 out.push(f(Code::Duplicate, &r.name, &texts::F_RECORD_TWICE));
+            }
+        }
+        let mut cited = BTreeMap::new();
+        for p in &self.profiles {
+            if !is_sha256(&p.sha256) {
+                out.push(f(Code::BadHash, &p.profile, &texts::F_PROFILE_HASH));
+            }
+            if cited
+                .insert((p.profile.as_str(), p.kind, p.sha256.as_str()), ())
+                .is_some()
+            {
+                out.push(f(Code::Duplicate, &p.profile, &texts::F_PROFILE_TWICE));
             }
         }
         if let Some(suite) = &self.suite_project {
@@ -548,6 +574,44 @@ impl Passport {
             }
             (None, None) => {}
         }
+        // a profile is cited by name and kind: other content under the same name is a change
+        let profiles = |p: &Passport| -> BTreeMap<String, String> {
+            let mut out: BTreeMap<String, String> = BTreeMap::new();
+            for r in &p.profiles {
+                let hashes = out
+                    .entry(format!("{} ({})", r.profile, r.kind.word()))
+                    .or_default();
+                hashes.push_str(&r.sha256);
+                hashes.push(' ');
+            }
+            out
+        };
+        let parts = |p: &Passport| -> BTreeMap<String, String> {
+            p.components
+                .iter()
+                .map(|c| {
+                    let name = [&c.branch, &c.name, &c.version, &c.id]
+                        .into_iter()
+                        .filter(|s| !s.is_empty())
+                        .cloned()
+                        .collect::<Vec<_>>()
+                        .join(" ");
+                    (name, String::new())
+                })
+                .collect()
+        };
+        for (section, ma, mb) in [
+            (&texts::W_PROFILE, profiles(&a), profiles(&b)),
+            (&texts::W_COMPONENT, parts(&a), parts(&b)),
+        ] {
+            diff_maps(
+                &ma.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect(),
+                &mb.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect(),
+                section,
+                &say,
+                &mut out,
+            );
+        }
         for (section, la, lb) in [
             (&texts::W_LIMITATION, &a.limitations, &b.limitations),
             (&texts::W_PENDING, &a.pending, &b.pending),
@@ -649,6 +713,8 @@ mod tests {
             }],
             records: vec![],
             suite_project: None,
+            profiles: vec![],
+            components: vec![],
             limitations: vec!["never built on a machine".into()],
             pending: vec![],
         }

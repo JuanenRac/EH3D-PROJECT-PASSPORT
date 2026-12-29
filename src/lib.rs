@@ -11,6 +11,7 @@
 //! decisions; a passport may also cite the records of laboratory tests in an optional section, `records`, that is not written when it is empty. It reads no clock: a date is text the person supplies. It is canonical, so the same content gives the same hash, and `verify` reads the files
 //! of a folder (never writing to them) and says which ones are missing or are no longer what the passport recorded. A passport may also cite the project file of the suite (`.eh3d`) with the
 //! content hash of each branch (see [`suite`]).
+//! It may cite manufacturing profiles by name, version and hash, and list the components that the project of the suite states (see [`parts`]).
 //!
 //! The optional signature of a passport is not written yet.
 #![forbid(unsafe_code)]
@@ -20,6 +21,7 @@ pub mod cli;
 pub mod config;
 pub mod error;
 pub mod evidence;
+pub mod parts;
 pub mod passport;
 pub mod seal;
 pub mod suite;
@@ -204,6 +206,8 @@ pub mod sim {
                 checks: vec![],
                 records: vec![],
                 suite_project: None,
+                profiles: vec![],
+                components: vec![],
                 limitations: vec![],
                 pending: vec![],
             }

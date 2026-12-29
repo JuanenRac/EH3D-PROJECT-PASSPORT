@@ -159,6 +159,19 @@ fn take_checks(args: &mut Vec<String>) -> Result<Vec<(String, String)>, Stop> {
     Ok(out)
 }
 
+/// The `--profile FILE` options, taken out of the arguments in the order they were given.
+fn take_profiles(args: &mut Vec<String>) -> Result<Vec<String>, Stop> {
+    let mut out = Vec::new();
+    while let Some(at) = args.iter().position(|a| a == "--profile") {
+        let Some(file) = args.get(at + 1).filter(|f| !f.starts_with("--")) else {
+            return Err(Stop::Usage);
+        };
+        out.push(file.clone());
+        args.drain(at..=at + 1);
+    }
+    Ok(out)
+}
+
 fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i32, Stop> {
     let mut config = Config::default();
     if let Some(path) = take_value(&mut args, "--config")? {
@@ -167,8 +180,10 @@ fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i3
     let created = take_value(&mut args, "--created")?;
     let history = take_value(&mut args, "--history")?;
     let checks = take_checks(&mut args)?;
+    let profiles = take_profiles(&mut args)?;
     refuse_unknown(&args)?;
-    let records = created.is_some() || history.is_some() || !checks.is_empty();
+    let records =
+        created.is_some() || history.is_some() || !checks.is_empty() || !profiles.is_empty();
     if records && args.first().map(String::as_str) != Some("from-project") {
         return Err(Stop::Usage);
     }
@@ -198,8 +213,12 @@ fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i3
             let evidence = Evidence {
                 history: history.clone(),
                 checks: checks.clone(),
+                profiles: profiles.clone(),
             };
-            if evidence.history.is_some() || !evidence.checks.is_empty() {
+            if evidence.history.is_some()
+                || !evidence.checks.is_empty()
+                || !evidence.profiles.is_empty()
+            {
                 passport = evidence::record(passport, base, &evidence, &config)?;
             }
             let _ = writeln!(out, "{}", passport.to_json()?);

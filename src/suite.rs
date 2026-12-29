@@ -13,6 +13,7 @@
 
 use crate::config::Config;
 use crate::error::PassportError;
+use crate::parts::ComponentRef;
 use crate::passport::{CheckRef, Finding, Passport, Tool};
 use crate::texts;
 use crate::Code;
@@ -62,6 +63,9 @@ struct State {
     findings: Vec<(String, String, bool)>,
     encrypted: Vec<String>,
     stale: Vec<String>,
+    /// The components the project states, and the branches whose lists could not be read.
+    components: Vec<ComponentRef>,
+    unread: Vec<String>,
 }
 
 /// The file of the project in the folder, after the rules of paths and links.
@@ -128,8 +132,11 @@ fn read(path: &Path) -> Result<State, PassportError> {
         .map(|b| b.id.clone())
         .collect();
     let stale = project.stale_refs().into_iter().map(|s| s.branch).collect();
+    let (components, unread) = crate::parts::components(&mut project);
     let record = project.record();
     Ok(State {
+        components,
+        unread,
         id: record.id.clone(),
         name: record.name.clone(),
         created: record.created.clone(),
@@ -207,10 +214,18 @@ pub fn from_project(
             id: state.id,
             branches: state.branches,
         }),
+        profiles: vec![],
+        components: state.components,
         limitations: state
             .encrypted
             .iter()
             .map(|b| format!("the branch {b} is encrypted and its content was not read"))
+            .chain(
+                state
+                    .unread
+                    .iter()
+                    .map(|b| format!("the components of the branch {b} could not be read")),
+            )
             .collect(),
         pending: state
             .stale

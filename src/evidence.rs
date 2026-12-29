@@ -13,7 +13,8 @@
 
 use crate::config::Config;
 use crate::error::PassportError;
-use crate::passport::{CheckRef, FileRef, Passport};
+use crate::parts::ProfileRef;
+use crate::passport::{is_sha256, CheckRef, FileRef, Passport};
 use crate::suite::locate;
 use serde::Deserialize;
 use serde_json::Value;
@@ -28,6 +29,8 @@ pub struct Evidence {
     pub history: Option<String>,
     /// The name of each check and the file with its report.
     pub checks: Vec<(String, String)>,
+    /// The files with a citation of a manufacturing profile, as `cite` of EH3D-MANUFACTURING-PROFILE writes it.
+    pub profiles: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -192,6 +195,24 @@ pub fn record(
                     "the check {name} was made on a revision that is not in the history"
                 )),
             }
+        }
+    }
+    for file in &evidence.profiles {
+        let (_, text) = read(base, file, config)?;
+        // a JSON array would be read as a list of the fields in order, so only an object is a citation
+        if !text.trim_start().starts_with('{') {
+            return Err(refused(file, "it is not a citation of a profile"));
+        }
+        let cited: ProfileRef =
+            serde_json::from_str(&text).map_err(|e| refused(file, e.to_string()))?;
+        if !is_sha256(&cited.sha256) {
+            return Err(refused(
+                file,
+                "the sha256 is not 64 lower-case hexadecimal digits",
+            ));
+        }
+        if !passport.profiles.contains(&cited) {
+            passport.profiles.push(cited);
         }
     }
     // a passport that is written has to be readable with the same settings
