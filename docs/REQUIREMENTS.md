@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because the only real project files it has read are the two that PHOENIX-CAD wrote from its own example for the tests, and it has read no real manufacturing files.
 
-The register has 29 requirements: 23 implemented, 6 prototype, 0 planned and 0 validated. By progress: 23 done, 6 partial, 0 pending and 0 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 34 requirements: 28 implemented, 6 prototype, 0 planned and 0 validated. By progress: 28 done, 6 partial, 0 pending and 0 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -68,3 +68,8 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | PPAS-027 | The command line speaks the eight languages of the suite. | implemented | done | host-test | `suite_project::the_command_line_speaks_the_eight_languages` | - |
 | PPAS-028 | The history and the reports of the checks of the other programs are recorded by their hash with their verdict; a history that does not chain is refused and a check of another revision is pending. | implemented | done | host-test | `flow::a_report_of_an_earlier_revision_is_pending_and_an_edited_history_is_refused` | - |
 | PPAS-029 | The example of the flow between the programs gives the same passport, which verifies until a recorded file changes. | implemented | done | host-test | `flow::the_passport_records_what_the_other_programs_wrote_and_tells_what_changed_later` | - |
+| PPAS-030 | The components and chips that the branches of a project state are listed once and in order in its passport. | implemented | done | host-test | `parts::the_components_a_project_states_are_listed_once_and_in_order` | - |
+| PPAS-031 | A list of components that cannot be read is written as a limitation and nothing is guessed. | implemented | done | host-test | `parts::a_list_of_components_that_cannot_be_read_is_told_and_nothing_is_guessed` | - |
+| PPAS-032 | A passport with no component and no citation writes neither section. | implemented | done | host-test | `parts::a_project_with_no_list_and_no_citation_writes_neither_section` | - |
+| PPAS-033 | Several citations of profiles are recorded from the command line and a changed one is told by the comparison. | implemented | done | host-test | `parts::several_citations_are_recorded_from_the_command_line_and_compared` | - |
+| PPAS-034 | A citation that cannot be trusted refuses the whole passport. | implemented | done | host-test | `parts::a_citation_that_cannot_be_trusted_refuses_the_whole_passport` | - |

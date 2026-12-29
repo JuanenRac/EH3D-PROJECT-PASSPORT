@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **`from-project --profile FILE`:** the passport cites manufacturing profiles by name, kind, version and hash, from the file that `cite` of EH3D-MANUFACTURING-PROFILE writes; the option can be repeated, a file that is not a citation refuses the whole passport, `check` reports a bad hash or a repeated citation and `compare` says which citations changed.
+- **Components of the project in the passport:** `from-project` lists the software components and the chips that the branches `code` and `firmware` state (their records and `inventory.cdx.json`); a list that cannot be read is written as a limitation, an encrypted branch is not opened and the parts of a board are not read.
+
 ## [0.1.1] - The flow between the five traceability programs
 
 ### Added
