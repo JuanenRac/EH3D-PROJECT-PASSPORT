@@ -52,7 +52,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures and the 68 tests of the base run in CI and pass. |
-| Tests | 🟡 | 114 tests of the Rust code and the 68 of the base pass on a computer. They use only data made by the tests themselves, including a simulated project folder with seeded faults (a file missing, flipped, cut, grown or replaced by a folder) and its repair. |
+| Tests | 🟡 | 115 tests of the Rust code and the 68 of the base pass on a computer. They use only data made by the tests themselves, including a simulated project folder with seeded faults (a file missing, flipped, cut, grown or replaced by a folder) and its repair. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
 | Planned function | 🟠 | Written: the sections of the passport, the checks, the canonical hash, the comparison with the files of a folder and between two passports, and the passport of a `.eh3d` project. Not written: the parts of a board taken from a project, the rebuilding of the manufacturing files and a signature with a public key. |
 | Requirements | 🟠 | Of the 34 requirements, 28 are implemented and 6 are at prototype; none is validated, and the project files used in the tests were written by one program from its own example. |
@@ -100,7 +100,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-The code has 114 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
+The code has 115 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
 
 ## 🏗️ Build & Release
 

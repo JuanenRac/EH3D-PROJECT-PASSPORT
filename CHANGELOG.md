@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A report that contradicts itself is refused (fix):** a `verdict` and a `passed` that say different things, or a `verdict` that is not a text, were recorded by one of the two.
+
 ### Added
 
 - A zizmor check of the GitHub workflows runs on every pull request and push that changes them; it is advice, only findings of high severity or above fail the run.
