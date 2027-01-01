@@ -52,7 +52,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 68 pruebas de la base se ejecutan en el CI y pasan. |
-| Pruebas | 🟡 | Las 115 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas, incluida una carpeta de proyecto simulada con fallos de semilla fija (un archivo ausente, alterado, cortado, ampliado o sustituido por una carpeta) y su reparación. |
+| Pruebas | 🟡 | Las 116 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo datos hechos por las propias pruebas, incluida una carpeta de proyecto simulada con fallos de semilla fija (un archivo ausente, alterado, cortado, ampliado o sustituido por una carpeta) y su reparación. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
 | Función planificada | 🟠 | Escrito: las secciones del pasaporte, las comprobaciones, el hash canónico, la comparación con los archivos de una carpeta y entre dos pasaportes, y el pasaporte de un proyecto `.eh3d`. Sin escribir: las piezas de una placa tomadas de un proyecto, la reconstrucción de los archivos de fabricación y una firma con clave pública. |
 | Requisitos | 🟠 | De los 34 requisitos, 28 están implementados y 6 en prototipo; ninguno está validado y los archivos de proyecto de las pruebas los escribió un solo programa a partir de su propio ejemplo. |
@@ -89,8 +89,8 @@ Necesitas Python 3.10 o superior para las comprobaciones y una cadena de herrami
 cargo build --release
 cargo test
 cargo run -- check <passport.json>
-cargo run -- from-project <folder> <project.eh3d> > passport.json
-cargo run -- from-project <folder> <project.eh3d> --history <history.json> --check <name>=<report.json> > passport.json
+cargo run -- from-project <folder> <project.eh3d> --out passport.json
+cargo run -- from-project <folder> <project.eh3d> --history <history.json> --check <name>=<report.json> --out passport.json
 cargo run -- verify passport.json <folder> --lang en
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
@@ -100,7 +100,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Pruebas
 
-El código tiene 115 pruebas (`cargo test`) y la base tiene 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todas pasan en un ordenador. El CI ejecuta la comprobación del repositorio, la de las imágenes, las pruebas de la base y, para el código Rust, la comprobación de formato, clippy con las advertencias como errores y las pruebas en Linux y Windows.
+El código tiene 116 pruebas (`cargo test`) y la base tiene 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todas pasan en un ordenador. El CI ejecuta la comprobación del repositorio, la de las imágenes, las pruebas de la base y, para el código Rust, la comprobación de formato, clippy con las advertencias como errores y las pruebas en Linux y Windows.
 
 ## 🏗️ Compilación y publicación
 

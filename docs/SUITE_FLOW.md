@@ -30,7 +30,7 @@ eh3d-validation-lab oracle golden.tsv observed.tsv > results.tsv
 eh3d-validation-lab baseline results.tsv > baseline.json
 eh3d-validation-lab gate baseline.json results.tsv > gate.json
 
-eh3d-project-passport from-project . box.eh3d --history history.json --check design-verifier=report-r2.json --check validation-lab=gate.json > passport.json
+eh3d-project-passport from-project . box.eh3d --history history.json --check design-verifier=report-r2.json --check validation-lab=gate.json --out passport.json
 eh3d-project-passport verify passport.json .
 ```
 

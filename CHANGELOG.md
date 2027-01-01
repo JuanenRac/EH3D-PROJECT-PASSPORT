@@ -8,6 +8,8 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- `from-project --out FILE` writes the passport itself: a failure leaves the file that was there, and no shell redirection changes its encoding.
+- `check --require-pass` and `verify --require-pass` end with 1 and name every recorded check that does not say `pass`.
 - A zizmor check of the GitHub workflows runs on every pull request and push that changes them; it is advice, only findings of high severity or above fail the run.
 
 - **`from-project --profile FILE`:** the passport cites manufacturing profiles by name, kind, version and hash, from the file that `cite` of EH3D-MANUFACTURING-PROFILE writes; the option can be repeated, a file that is not a citation refuses the whole passport, `check` reports a bad hash or a repeated citation and `compare` says which citations changed.
