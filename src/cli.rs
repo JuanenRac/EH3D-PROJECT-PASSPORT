@@ -171,8 +171,33 @@ impl From<Usage> for Stop {
 /// The key of a key file: read within the bounds of the settings, and never printed.
 fn read_key(path: &str, config: &Config) -> Result<Vec<u8>, PassportError> {
     let bound = (config.max_key_bytes as u64).saturating_add(2);
-    let text = read_text(Path::new(path), bound)?;
-    crate::seal::key_from_text(text.as_bytes(), config)
+    let bytes = read_bytes(Path::new(path), bound)?;
+    crate::seal::key_from_text(&bytes, config)
+}
+
+/// The bytes of a regular file, never more than the limit: a key does not have to be text.
+fn read_bytes(path: &Path, limit: u64) -> Result<Vec<u8>, PassportError> {
+    use std::io::Read;
+    let io = |source| PassportError::Io {
+        path: path.to_path_buf(),
+        source,
+    };
+    if !std::fs::metadata(path).map_err(io)?.is_file() {
+        return Err(io(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "it is not a regular file",
+        )));
+    }
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)
+        .map_err(io)?
+        .take(limit.saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(io)?;
+    if bytes.len() as u64 > limit {
+        return Err(PassportError::TooLarge { what: "input file" });
+    }
+    Ok(bytes)
 }
 
 /// The `--check NAME=FILE` options, taken out of the arguments in the order they were given.
@@ -250,8 +275,18 @@ fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i3
         }
         ["verify", file, folder] => {
             let passport = load(file)?;
-            let findings = passport.verify(Path::new(folder), &config)?;
+            let mut findings = passport.verify(Path::new(folder), &config)?;
+            // what is wrong in the passport itself counts too, once for each code and subject
+            for found in passport.check(&config) {
+                if !findings
+                    .iter()
+                    .any(|f| (f.code, &f.subject) == (found.code, &found.subject))
+                {
+                    findings.push(found);
+                }
+            }
             print_findings(lang, &findings, out);
+            let _ = writeln!(out, "{}", lang.pick(&texts::W_NOT_SEALED));
             let failed = require_pass && say_not_passed(lang, &passport, out);
             Ok(if findings.is_empty() && !failed { 0 } else { 1 })
         }

@@ -69,7 +69,9 @@ fn the_passport_records_what_the_other_programs_wrote_and_tells_what_changed_lat
     let file = work.path().join("passport.json");
     let file = file.to_str().unwrap();
     assert_eq!(call(&["check", file]).0, 0);
-    assert_eq!(call(&["verify", file, dir]).0, 0);
+    let (code, out, _) = call(&["verify", file, dir]);
+    assert_eq!(code, 0, "{out}");
+    assert!(out.contains("see verify-seal"), "{out}");
     write(work.path(), "gate.json", "{\"passed\": false}");
     let (code, out, _) = call(&["verify", file, dir]);
     assert_eq!(code, 1, "{out}");

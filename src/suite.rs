@@ -90,13 +90,19 @@ pub(crate) fn locate(
     Ok(path)
 }
 
-fn read(path: &Path) -> Result<State, PassportError> {
+fn read(path: &Path, config: &Config) -> Result<State, PassportError> {
     let refused = |why: String| PassportError::Project {
         path: path.to_path_buf(),
         why,
     };
     if !fs::metadata(path).is_ok_and(|m| m.is_file()) {
         return Err(refused("it is not a regular file".into()));
+    }
+    if fs::metadata(path).is_ok_and(|m| m.len() > config.max_hashed_bytes) {
+        return Err(refused(format!(
+            "it is larger than the {} bytes that the settings allow",
+            config.max_hashed_bytes
+        )));
     }
     let mut project =
         Project::open(path, &OpenOptions::default()).map_err(|e| refused(e.to_string()))?;
@@ -181,7 +187,7 @@ pub fn from_project(
     created: Option<String>,
     config: &Config,
 ) -> Result<Passport, PassportError> {
-    let state = read(&locate(base, file, config)?)?;
+    let state = read(&locate(base, file, config)?, config)?;
     let report: String = state
         .findings
         .iter()
@@ -241,6 +247,7 @@ pub fn from_project(
 /// Compare the project file of a folder with what the passport recorded. A file that cannot be opened is a finding, not a failure of the whole check.
 pub(crate) fn verify(
     recorded: &SuiteProject,
+    name: &str,
     base: &Path,
     config: &Config,
     out: &mut Vec<Finding>,
@@ -265,7 +272,7 @@ pub(crate) fn verify(
         ));
         return Ok(());
     }
-    let state = match read(&path) {
+    let state = match read(&path, config) {
         Ok(state) => state,
         Err(PassportError::Project { why, .. }) => {
             out.push(Finding::new(
@@ -285,6 +292,33 @@ pub(crate) fn verify(
             &texts::F_PROJECT_OTHER,
             vec![state.id.clone()],
         ));
+    } else if state.name != name {
+        out.push(Finding::new(
+            Code::ProjectIdentity,
+            file,
+            &texts::F_PROJECT_RENAMED,
+            vec![state.name.clone()],
+        ));
+    }
+    // the program, its version and the format are not part of the content hash of a branch
+    for branch in &state.branches {
+        let differs = recorded.branches.iter().any(|old| {
+            old.id == branch.id
+                && (&old.app, &old.app_version, &old.format)
+                    != (&branch.app, &branch.app_version, &branch.format)
+        });
+        if differs {
+            out.push(Finding::new(
+                Code::BranchChanged,
+                &branch.id,
+                &texts::F_BRANCH_DATA,
+                vec![
+                    branch.app.clone(),
+                    branch.app_version.clone(),
+                    branch.format.clone(),
+                ],
+            ));
+        }
     }
     let now: BTreeMap<&str, &str> = state
         .branches

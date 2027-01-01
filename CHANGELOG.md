@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A changed name, program, version or format is told (fix):** `verify` compared only the content hash of each branch.
+- **The size limit of the settings applies to the project file (fix).**
+- **A key may be any bytes (fix):** a key file that was not text was refused.
+- **`verify` also reports what is wrong in the passport itself, and says that the author was not checked (fix).**
+
 - **A report that contradicts itself is refused (fix):** a `verdict` and a `passed` that say different things, or a `verdict` that is not a text, were recorded by one of the two.
 
 ### Added

@@ -114,3 +114,12 @@ fn the_length_bounds_of_the_key_come_from_the_settings() {
         2
     );
 }
+
+#[test]
+fn a_key_of_any_bytes_is_taken() {
+    let work = tempfile::tempdir().unwrap();
+    let passport = put(work.path(), "p.json", PASSPORT);
+    let key = work.path().join("key.bin");
+    fs::write(&key, [0x9f_u8; 32]).unwrap();
+    assert_eq!(call(&["seal", &passport, key.to_str().unwrap()]).0, 0);
+}
