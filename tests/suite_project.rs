@@ -186,3 +186,32 @@ fn the_command_line_speaks_the_eight_languages() {
     let (mut out, mut err) = (Vec::new(), Vec::new());
     assert_eq!(run(&[], &mut out, &mut err), 2);
 }
+
+#[test]
+fn a_change_of_name_program_or_version_is_told_though_the_content_is_the_same() {
+    let config = Config::default();
+    let work = folder("box-r1.eh3d");
+    let mut passport = from_project(work.path(), "box.eh3d", None, &config).unwrap();
+    passport.project = "another name".into();
+    passport.suite_project.as_mut().unwrap().branches[0].app_version = "0.0.1".into();
+    assert_eq!(
+        codes(&passport, work.path()),
+        vec![
+            (Code::BranchChanged, "cad".to_string()),
+            (Code::ProjectIdentity, "box.eh3d".to_string()),
+        ]
+    );
+}
+
+#[test]
+fn a_project_over_the_limit_of_the_settings_is_not_read() {
+    let work = folder("box-r1.eh3d");
+    let tight = Config {
+        max_hashed_bytes: 64,
+        ..Config::default()
+    };
+    assert!(matches!(
+        from_project(work.path(), "box.eh3d", None, &tight),
+        Err(PassportError::Project { .. })
+    ));
+}

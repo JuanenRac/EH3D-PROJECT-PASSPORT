@@ -18,7 +18,7 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-182-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-187-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.1.1-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versão | `0.1.1` |
 | Maturidade | Estrutura inicial |
-| Testes | 182 |
+| Testes | 187 |
 | Tecnologias | Rust, Python 3.10+ |
 | Em hardware real | Ainda não executado em hardware |
 
@@ -52,7 +52,7 @@ Cada linha é uma parte deste repositório e a luz diz até onde chega hoje. É 
 | Área | Estado | O que significa aqui |
 |---|---|---|
 | Verificações do repositório | 🟡 | A verificação do repositório, a das imagens e os 68 testes da base correm na CI e passam. |
-| Testes | 🟡 | Os 116 testes do código Rust e os 68 da base passam num computador. Usam apenas dados feitos pelos próprios testes, incluindo uma pasta de projeto simulada com avarias de semente fixa (um ficheiro em falta, alterado, cortado, aumentado ou substituído por uma pasta) e a sua reparação. |
+| Testes | 🟡 | Os 119 testes do código Rust e os 68 da base passam num computador. Usam apenas dados feitos pelos próprios testes, incluindo uma pasta de projeto simulada com avarias de semente fixa (um ficheiro em falta, alterado, cortado, aumentado ou substituído por uma pasta) e a sua reparação. |
 | Hardware real | 🟠 | Não foi executado em nenhuma máquina nem placa: nada aqui foi experimentado em hardware. |
 | Função planeada | 🟠 | Escrito: as secções do passaporte, as verificações, o hash canónico, a comparação com os ficheiros de uma pasta e entre dois passaportes, e o passaporte de um projeto `.eh3d`. Por escrever: os componentes de uma placa tirados de um projeto, a reconstrução dos ficheiros de fabrico e uma assinatura com chave pública. |
 | Requisitos | 🟠 | Dos 34 requisitos, 28 estão implementados e 6 em protótipo; nenhum está validado e os ficheiros de projeto dos testes foram escritos por um único programa a partir do seu próprio exemplo. |
@@ -100,7 +100,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testes
 
-O código tem 116 testes (`cargo test`) e a base tem 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todos passam num computador. A CI executa a verificação do repositório, a das imagens, os testes da base e, para o código Rust, a verificação do formato, o clippy com os avisos tratados como erros e os testes em Linux e Windows.
+O código tem 119 testes (`cargo test`) e a base tem 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todos passam num computador. A CI executa a verificação do repositório, a das imagens, os testes da base e, para o código Rust, a verificação do formato, o clippy com os avisos tratados como erros e os testes em Linux e Windows.
 
 ## 🏗️ Compilação e publicação
 

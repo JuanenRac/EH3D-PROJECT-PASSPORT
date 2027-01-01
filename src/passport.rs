@@ -456,7 +456,7 @@ impl Passport {
             }
         }
         if let Some(suite) = &self.suite_project {
-            crate::suite::verify(suite, base, config, &mut out)?;
+            crate::suite::verify(suite, &self.project, base, config, &mut out)?;
         }
         out.sort_by(|a, b| (a.code, &a.subject).cmp(&(b.code, &b.subject)));
         Ok(out)
