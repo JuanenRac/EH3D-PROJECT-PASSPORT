@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.2] - Stricter verification and a passport that cites more of the project
+
+**Verification:** changed names and versions, contradictory reports and problems of the passport itself are told; the author is not checked.
+
+**New:** write the passport to a file, require passing checks, cite manufacturing profiles and list the components of the project.
+
 ### Fixed
 
 - **A changed name, program, version or format is told (fix):** `verify` compared only the content hash of each branch.
