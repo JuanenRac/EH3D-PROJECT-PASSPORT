@@ -34,6 +34,36 @@ fn print_findings(lang: Lang, findings: &[Finding], out: &mut dyn Write) {
     let _ = writeln!(out, "{}", fill(lang.pick(&texts::SUMMARY), &[&count]));
 }
 
+/// The recorded checks that do not say `pass`, told one to a line; whether there is one.
+fn say_not_passed(lang: Lang, passport: &Passport, out: &mut dyn Write) -> bool {
+    let mut found = false;
+    for check in passport.checks.iter().filter(|c| c.verdict != "pass") {
+        found = true;
+        let line = fill(
+            lang.pick(&texts::F_NOT_PASS),
+            &[&check.name, &check.verdict],
+        );
+        let _ = writeln!(out, "{}", one_line(&line));
+    }
+    found
+}
+
+/// Writes the whole text beside the file and then puts it in its place, so that a failure leaves the file that was there.
+fn write_whole(path: &Path, text: &str) -> Result<(), PassportError> {
+    let mut beside = path.as_os_str().to_owned();
+    beside.push(format!(".tmp-{}", std::process::id()));
+    let beside = std::path::PathBuf::from(beside);
+    std::fs::write(&beside, format!("{text}\n"))
+        .and_then(|()| std::fs::rename(&beside, path))
+        .map_err(|source| {
+            let _ = std::fs::remove_file(&beside);
+            PassportError::Io {
+                path: path.to_path_buf(),
+                source,
+            }
+        })
+}
+
 /// Reads an input file by the rule of the suite (`eh3d-cli-kit`): only a regular file, never more than the limit, UTF-8.
 fn read_text(path: &Path, limit: u64) -> Result<String, PassportError> {
     eh3d_cli_kit::text::read_text(path, limit).map_err(|error| {
@@ -181,7 +211,21 @@ fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i3
     let history = take_value(&mut args, "--history")?;
     let checks = take_checks(&mut args)?;
     let profiles = take_profiles(&mut args)?;
+    let target = take_value(&mut args, "--out")?;
+    let require_pass = match args.iter().position(|a| a == "--require-pass") {
+        Some(at) => {
+            args.remove(at);
+            true
+        }
+        None => false,
+    };
     refuse_unknown(&args)?;
+    let command = args.first().map(String::as_str);
+    if (target.is_some() && command != Some("from-project"))
+        || (require_pass && !matches!(command, Some("check" | "verify")))
+    {
+        return Err(Stop::Usage);
+    }
     let records =
         created.is_some() || history.is_some() || !checks.is_empty() || !profiles.is_empty();
     if records && args.first().map(String::as_str) != Some("from-project") {
@@ -198,14 +242,18 @@ fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i3
         .as_slice()
     {
         ["check", file] => {
-            let findings = load(file)?.check(&config);
+            let passport = load(file)?;
+            let findings = passport.check(&config);
             print_findings(lang, &findings, out);
-            Ok(if findings.is_empty() { 0 } else { 1 })
+            let failed = require_pass && say_not_passed(lang, &passport, out);
+            Ok(if findings.is_empty() && !failed { 0 } else { 1 })
         }
         ["verify", file, folder] => {
-            let findings = load(file)?.verify(Path::new(folder), &config)?;
+            let passport = load(file)?;
+            let findings = passport.verify(Path::new(folder), &config)?;
             print_findings(lang, &findings, out);
-            Ok(if findings.is_empty() { 0 } else { 1 })
+            let failed = require_pass && say_not_passed(lang, &passport, out);
+            Ok(if findings.is_empty() && !failed { 0 } else { 1 })
         }
         ["from-project", folder, project] => {
             let base = Path::new(folder);
@@ -221,7 +269,13 @@ fn dispatch(lang: Lang, mut args: Vec<String>, out: &mut dyn Write) -> Result<i3
             {
                 passport = evidence::record(passport, base, &evidence, &config)?;
             }
-            let _ = writeln!(out, "{}", passport.to_json()?);
+            let text = passport.to_json()?;
+            match &target {
+                Some(file) => write_whole(Path::new(file), &text)?,
+                None => {
+                    let _ = writeln!(out, "{text}");
+                }
+            }
             Ok(0)
         }
         ["hash", file] => {
@@ -289,6 +343,30 @@ mod tests {
             "inputs":[{{"path":"a.txt","sha256":"{hash}"}}],"outputs":[],"checks":[],
             "limitations":["never built"],"pending":[]}}"#
         )
+    }
+
+    #[test]
+    fn require_pass_fails_a_passport_that_records_a_failed_check() {
+        let work = tempfile::tempdir().unwrap();
+        let file = work.path().join("p.json");
+        let check = format!(
+            r#""checks":[{{"name":"drc","verdict":"fail","report_sha256":"{}"}}]"#,
+            "1".repeat(64)
+        );
+        fs::write(
+            &file,
+            passport_for(&"0".repeat(64)).replace(r#""checks":[]"#, &check),
+        )
+        .unwrap();
+        let file = file.to_str().unwrap();
+        assert_eq!(call(&["check", file]).0, 0);
+        let (code, text, _) = call(&["check", file, "--require-pass"]);
+        assert_eq!(code, 1);
+        assert!(
+            text.contains("the check drc does not say pass: fail"),
+            "{text}"
+        );
+        assert_eq!(call(&["hash", file, "--require-pass"]).0, 2);
     }
 
     #[test]

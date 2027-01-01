@@ -156,6 +156,15 @@ fn a_passport_of_a_project_is_written_read_and_verified_from_the_command_line() 
     assert!(spanish.contains("la rama ya no es"), "{spanish}");
     assert_eq!(call(&["from-project", dir, "none.eh3d"]).0, 2);
     assert_eq!(call(&["check", file, "--created", "x"]).0, 2);
+    // a run that fails leaves the passport that was written before
+    let kept = std::fs::read_to_string(file).unwrap();
+    assert_eq!(
+        call(&["from-project", dir, "none.eh3d", "--out", file]).0,
+        2
+    );
+    assert_eq!(std::fs::read_to_string(file).unwrap(), kept);
+    assert_eq!(call(&["from-project", dir, "box.eh3d", "--out", file]).0, 0);
+    assert_eq!(call(&["verify", file, dir]).0, 0);
 }
 
 #[test]

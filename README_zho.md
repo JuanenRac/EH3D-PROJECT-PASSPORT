@@ -52,7 +52,7 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 仓库检查 | 🟡 | 仓库检查、图片检查以及基础部分的 68 个测试都在 CI 中运行并通过。 |
-| 测试 | 🟡 | Rust 代码的 115 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的数据，其中包括带固定种子故障（文件缺失、被改动、被截短、被加长或被文件夹替换）的模拟项目文件夹及其修复。 |
+| 测试 | 🟡 | Rust 代码的 116 个测试和基础部分的 68 个测试在计算机上通过。它们只使用测试自己生成的数据，其中包括带固定种子故障（文件缺失、被改动、被截短、被加长或被文件夹替换）的模拟项目文件夹及其修复。 |
 | 真实硬件 | 🟠 | 没有在任何机器或电路板上运行过：这里没有任何内容在硬件上试过。 |
 | 计划的功能 | 🟠 | 已编写：护照的各个部分、检查、规范化哈希、与文件夹文件的比较、两份护照之间的比较，以及 `.eh3d` 项目的护照。未编写：从项目中取得电路板元件、制造文件的重建和公钥签名。 |
 | 需求 | 🟠 | 在 34 项需求中，28 项已实现，6 项处于原型阶段；没有一项已验证，测试所用的项目文件由同一个程序根据它自带的示例生成。 |
@@ -89,8 +89,8 @@ EH3D-PROJECT-PASSPORT 是 EH3D Fabrication Suite 的 PHOENIX 系列的一部分�
 cargo build --release
 cargo test
 cargo run -- check <passport.json>
-cargo run -- from-project <folder> <project.eh3d> > passport.json
-cargo run -- from-project <folder> <project.eh3d> --history <history.json> --check <name>=<report.json> > passport.json
+cargo run -- from-project <folder> <project.eh3d> --out passport.json
+cargo run -- from-project <folder> <project.eh3d> --history <history.json> --check <name>=<report.json> --out passport.json
 cargo run -- verify passport.json <folder> --lang en
 python -I tools/ci_validate.py
 python -I tools/make_architecture.py --check
@@ -100,7 +100,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 测试
 
-代码有 115 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
+代码有 116 个测试（`cargo test`），基础部分有 68 个（`python -I -m unittest discover -s tools -p "test_*.py"`）；全部在计算机上通过。CI 运行仓库检查、图片检查、基础部分的测试，并对 Rust 代码在 Linux 和 Windows 上运行格式检查、把警告当作错误的 clippy 以及测试。
 
 ## 🏗️ 构建与发布
 
