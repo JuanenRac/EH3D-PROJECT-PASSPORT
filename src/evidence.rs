@@ -127,17 +127,24 @@ fn revisions(file: &str, text: &str) -> Result<Vec<String>, PassportError> {
 }
 
 fn verdict(report: &Value) -> Option<&'static str> {
-    match report.get("verdict").and_then(Value::as_str) {
-        Some("pass") => Some("pass"),
-        Some("fail") => Some("fail"),
-        Some("inconclusive") => Some("inconclusive"),
-        Some(_) => None,
-        None => {
-            report
-                .get("passed")
-                .and_then(Value::as_bool)
-                .map(|passed| if passed { "pass" } else { "fail" })
-        }
+    let passed =
+        report
+            .get("passed")
+            .and_then(Value::as_bool)
+            .map(|passed| if passed { "pass" } else { "fail" });
+    let Some(said) = report.get("verdict") else {
+        return passed;
+    };
+    let said = match said.as_str()? {
+        "pass" => "pass",
+        "fail" => "fail",
+        "inconclusive" => "inconclusive",
+        _ => return None,
+    };
+    // a report that says one thing with `verdict` and another with `passed` is not believed either way
+    match passed {
+        Some(passed) if passed != said => None,
+        _ => Some(said),
     }
 }
 
@@ -169,8 +176,12 @@ pub fn record(
         let (sha256, text) = read(base, file, config)?;
         let report: Value =
             serde_json::from_str(&text).map_err(|e| refused(file, e.to_string()))?;
-        let said = verdict(&report)
-            .ok_or_else(|| refused(file, "the report says neither `verdict` nor `passed`"))?;
+        let said = verdict(&report).ok_or_else(|| {
+            refused(
+                file,
+                "the report does not give one clear `verdict` or `passed`",
+            )
+        })?;
         passport.checks.push(CheckRef {
             name: name.clone(),
             verdict: said.into(),
@@ -218,4 +229,19 @@ pub fn record(
     // a passport that is written has to be readable with the same settings
     let text = passport.to_json()?;
     Passport::from_json(&text, config)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_report_that_contradicts_itself_has_no_verdict() {
+        let said = |text: &str| verdict(&serde_json::from_str(text).unwrap());
+        assert_eq!(said(r#"{"verdict":"pass","passed":true}"#), Some("pass"));
+        assert_eq!(said(r#"{"passed":false}"#), Some("fail"));
+        assert_eq!(said(r#"{"verdict":"pass","passed":false}"#), None);
+        assert_eq!(said(r#"{"verdict":"inconclusive","passed":true}"#), None);
+        assert_eq!(said(r#"{"verdict":1,"passed":true}"#), None);
+    }
 }
